@@ -1,53 +1,70 @@
 @import "./theme.css";
 @import "katex/dist/katex.min.css";
 
-/* Article styles shared by both the native preview and the complete pass. */
-.dp-markdown :where(.custom-container, .markdown-alert) {
-  margin: 1em 0;
-  border: 1px solid var(--dp-border);
-  border-inline-start: 0.25em solid var(--dp-marker, var(--dp-accent));
-  border-radius: var(--dp-radius);
-  padding: 1em 1.2em;
-}
-.dp-markdown :where(.custom-container-tip, .markdown-alert-tip) { --dp-marker: var(--dp-tip); }
-.dp-markdown :where(.custom-container-warning, .markdown-alert-warning) { --dp-marker: var(--dp-warning); }
-.dp-markdown :where(.custom-container-danger, .markdown-alert-caution) { --dp-marker: var(--dp-danger); }
-.dp-markdown :where(.custom-container-title, .markdown-alert-title) {
-  color: var(--dp-marker, var(--dp-accent));
-  font-weight: 600;
-}
-.dp-markdown :where(.custom-container, .markdown-alert) > :last-child { margin-block-end: 0; }
 .dp-markdown :where(.header-anchor) { color: inherit; text-decoration: none; }
 .dp-markdown :where(.header-anchor:hover) { color: var(--dp-accent); }
-.dp-markdown :where(figure) { margin: 1em 0; text-align: center; }
+.dp-markdown :where(figure) { text-align: center; }
 .dp-markdown :where(figcaption, .footnotes) { color: var(--dp-muted); font-size: 0.9em; }
 .dp-markdown :where(.task-list-item) { list-style: none; }
-.dp-markdown :where(.katex-display) { overflow: auto hidden; padding-block: .25em; }
-.dp-markdown :where(.spoiler) { background: var(--dp-border); border-radius: .2em; }
+.dp-markdown :where(.task-list-item-checkbox) {
+  margin-inline: -1.45em 0.5em;
+  accent-color: var(--dp-tip);
+}
+.dp-markdown :where(.katex-display) { overflow: auto hidden; padding-block: 0.25em; }
+.dp-markdown :where(.spoiler) { background: var(--dp-border); border-radius: 0.2em; }
 .dp-markdown :where(.spoiler:not(:hover):not(:focus-within):not(:active)) { color: transparent; }
+
+/* Choose the SVG for the available column, including split previews and chat panels. */
+.dp-markdown :where(.chart-group) { container: dp-chart / inline-size; }
+.dp-markdown :where(.chart-pc-light, .chart-mobile-light) {
+  background: #fff;
+  border-radius: var(--dp-radius);
+  text-align: center;
+}
+.dp-markdown :where(.chart svg) { vertical-align: middle; }
 .dp-markdown :where(.chart-mobile) { display: none; }
-@media (max-width: 640px) {
+@container dp-chart (max-width: 32rem) {
   .dp-markdown :where(.chart-pc) { display: none; }
   .dp-markdown :where(.chart-mobile) { display: block; }
 }
-.dp-markdown .shiki, .dp-markdown .shiki span { color: var(--shiki-light, inherit); }
-.dp-markdown[data-theme="dark"] .shiki, .dp-markdown[data-theme="dark"] .shiki span {
-  color: var(--shiki-dark, inherit);
-}
-@media (prefers-color-scheme: dark) {
-  .dp-markdown:not([data-theme]) .shiki, .dp-markdown:not([data-theme]) .shiki span {
-    color: var(--shiki-dark, inherit);
+@supports not (container-type: inline-size) {
+  @media (max-width: 640px) {
+    .dp-markdown :where(.chart-pc) { display: none; }
+    .dp-markdown :where(.chart-mobile) { display: block; }
   }
 }
-.dp-markdown .shiki :where(.highlighted, .diff, .highlighted-word) {
+
+/* A dual-theme Shiki token carries one CSS variable per theme. */
+.dp-markdown :where(.shiki, .shiki span) { color: var(--shiki-light, inherit); }
+:where(.dp-markdown[data-theme="dark"]) .shiki,
+:where(.dp-markdown[data-theme="dark"]) .shiki :where(span) { color: var(--shiki-dark, inherit); }
+@media (prefers-color-scheme: dark) {
+  :where(.dp-markdown:not([data-theme])) .shiki,
+  :where(.dp-markdown:not([data-theme])) .shiki :where(span) { color: var(--shiki-dark, inherit); }
+}
+.dp-markdown :where(.shiki .highlighted, .shiki .diff, .shiki .highlighted-word) {
   --dp-line: var(--dp-accent);
   background-color: color-mix(in srgb, var(--dp-line) 15%, transparent);
 }
-.dp-markdown .shiki :where(.line.highlighted, .line.diff) { display: inline-block; min-width: 100%; }
-.dp-markdown .shiki :where(.error, .remove) { --dp-line: var(--dp-danger); }
-.dp-markdown .shiki .warning { --dp-line: var(--dp-warning); }
-.dp-markdown .shiki .add { --dp-line: var(--dp-tip); }
-.dp-markdown .shiki.has-focused:not(:hover) .line:not(.focused) { opacity: .55; }
+.dp-markdown :where(.shiki .line.highlighted, .shiki .line.diff) {
+  display: inline-block;
+  min-width: 100%;
+}
+.dp-markdown :where(.shiki .error, .shiki .remove) { --dp-line: var(--dp-danger); }
+.dp-markdown :where(.shiki .warning) { --dp-line: var(--dp-warning); }
+.dp-markdown :where(.shiki .add) { --dp-line: var(--dp-tip); }
+.dp-markdown :where(.shiki.has-diff) { padding-inline-start: 2em; }
+.dp-markdown :where(.shiki .line.diff) { position: relative; }
+.dp-markdown :where(.shiki .line.diff)::before {
+  position: absolute;
+  inset-inline-start: -1.25em;
+  color: var(--dp-line);
+  font-weight: 700;
+  user-select: none;
+}
+.dp-markdown :where(.shiki .line.diff.add)::before { content: "+"; }
+.dp-markdown :where(.shiki .line.diff.remove)::before { content: "−"; }
+.dp-markdown :where(.shiki.has-focused:not(:hover, :focus-within) .line:not(.focused)) { opacity: 0.55; }
 .dp-markdown :where(.hljs-keyword, .hljs-attr, .hljs-number) { color: var(--dp-accent); }
 .dp-markdown :where(.hljs-string) { color: var(--dp-tip); }
 .dp-markdown :where(.hljs-comment) { color: var(--dp-muted); }

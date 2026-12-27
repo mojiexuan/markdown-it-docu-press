@@ -1,147 +1,235 @@
-/* Optional, scoped defaults. Override the variables on your own wrapper. */
+/* Set variables on the Markdown wrapper. No global resets or injected fonts. */
 :where(.dp-markdown) {
   --dp-bg: #fff;
-  --dp-text: #344054;
-  --dp-heading: #172235;
-  --dp-muted: #58687f;
-  --dp-accent: #315fc8;
-  --dp-surface: #f4f6fa;
-  --dp-border: #dce2ec;
-  --dp-tip: #08795a;
-  --dp-warning: #975306;
-  --dp-danger: #bc2a3b;
-  --dp-radius: 0.5rem;
-  --dp-font: system-ui, sans-serif;
-  --dp-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --dp-text: #39393f;
+  --dp-heading: #202024;
+  --dp-muted: #66666f;
+  --dp-accent: #bc4016;
+  --dp-surface: #f6f6f8;
+  --dp-border: #e3e3e8;
+  --dp-tip: #14744e;
+  --dp-warning: #925305;
+  --dp-danger: #ba3044;
+  --dp-important: #7042ae;
+  --dp-radius: 0.625rem;
+  --dp-font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --dp-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --dp-font-size: 1rem;
+  --dp-line-height: 1.8;
+  --dp-spacing: 1em;
+  --dp-inset: 1.25em;
   color-scheme: light;
   color: var(--dp-text);
   background: var(--dp-bg);
   font-family: var(--dp-font);
-  line-height: 1.75;
+  font-size: var(--dp-font-size);
+  line-height: var(--dp-line-height);
   overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 :where(.dp-markdown[data-theme="dark"]) {
   color-scheme: dark;
-  --dp-bg: #171b24;
-  --dp-text: #d4dbe8;
-  --dp-heading: #f4f6fb;
-  --dp-muted: #a6b4ca;
-  --dp-accent: #92b4ff;
-  --dp-surface: #222936;
-  --dp-border: #384254;
-  --dp-tip: #6bdcba;
-  --dp-warning: #ffbf75;
-  --dp-danger: #ff8e9c;
+  --dp-bg: #1b1b1f;
+  --dp-text: #dedee4;
+  --dp-heading: #f6f6f8;
+  --dp-muted: #adadb8;
+  --dp-accent: #ff996f;
+  --dp-surface: #26262c;
+  --dp-border: #3c3c44;
+  --dp-tip: #6fddb0;
+  --dp-warning: #ffc479;
+  --dp-danger: #ff96a4;
+  --dp-important: #c5a7ff;
 }
-
 @media (prefers-color-scheme: dark) {
   :where(.dp-markdown:not([data-theme])) {
     color-scheme: dark;
-    --dp-bg: #171b24;
-    --dp-text: #d4dbe8;
-    --dp-heading: #f4f6fb;
-    --dp-muted: #a6b4ca;
-    --dp-accent: #92b4ff;
-    --dp-surface: #222936;
-    --dp-border: #384254;
-    --dp-tip: #6bdcba;
-    --dp-warning: #ffbf75;
-    --dp-danger: #ff8e9c;
+    --dp-bg: #1b1b1f;
+    --dp-text: #dedee4;
+    --dp-heading: #f6f6f8;
+    --dp-muted: #adadb8;
+    --dp-accent: #ff996f;
+    --dp-surface: #26262c;
+    --dp-border: #3c3c44;
+    --dp-tip: #6fddb0;
+    --dp-warning: #ffc479;
+    --dp-danger: #ff96a4;
+    --dp-important: #c5a7ff;
   }
 }
 
 .dp-markdown :where(h1, h2, h3, h4, h5, h6) {
-  margin-block: 1.4em 0.55em;
+  margin-block: 1.6em 0.65em;
   color: var(--dp-heading);
   font-weight: 650;
-  line-height: 1.35;
+  line-height: 1.38;
+  text-wrap: pretty;
 }
-.dp-markdown :where(h1) { font-size: 1.85em; }
-.dp-markdown :where(h2) { font-size: 1.45em; }
-.dp-markdown :where(h3) { font-size: 1.2em; }
-.dp-markdown :where(h4, h5, h6) { font-size: 1em; }
-.dp-markdown :where(p, ul, ol, pre, blockquote, table, .dp-container, .apidoc) {
-  margin: 1em 0;
+.dp-markdown :where(h1) { font-size: 2em; letter-spacing: -0.025em; }
+.dp-markdown :where(h2) { font-size: 1.5em; letter-spacing: -0.015em; }
+.dp-markdown > :where(h2:not(:first-child)) {
+  margin-block-start: 1.8em;
+  padding-block-start: 1em;
+  border-block-start: 1px solid var(--dp-border);
 }
-.dp-markdown :where(ol, ul) { padding-inline-start: 1.6em; }
-.dp-markdown :where(li > ol, li > ul) { margin-block: 0; }
+.dp-markdown :where(h3) { font-size: 1.22em; }
+.dp-markdown :where(h4, h5, h6) { font-size: 1.05em; }
+.dp-markdown :where(p, ul, ol, dl, pre, blockquote, table, figure, .dp-container, .apidoc) {
+  margin: var(--dp-spacing) 0;
+}
+.dp-markdown :where(ol, ul) { padding-inline-start: 1.55em; }
+.dp-markdown :where(li > ol, li > ul) { margin-block: 0.3em; }
+.dp-markdown :where(li + li) { margin-block-start: 0.3em; }
+.dp-markdown :where(li)::marker { color: var(--dp-muted); }
+.dp-markdown :where(dd) { margin-inline-start: 1.55em; }
 .dp-markdown :where(a) {
   color: var(--dp-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-.dp-markdown :where(strong, th) { color: var(--dp-heading); }
-.dp-markdown :where(img, .chart svg) { max-width: 100%; height: auto; }
+.dp-markdown :where(a:hover) { text-decoration-thickness: 2px; }
+.dp-markdown :where(a, summary, pre):where(:focus-visible) {
+  outline: 2px solid var(--dp-accent);
+  outline-offset: 3px;
+}
+.dp-markdown :where(strong, th, dt) { color: var(--dp-heading); font-weight: 650; }
+.dp-markdown :where(img, video, .chart svg) { max-width: 100%; height: auto; }
 .dp-markdown :where(hr) {
   border: 0;
-  border-top: 1px solid var(--dp-border);
+  border-block-start: 1px solid var(--dp-border);
   margin-block: 2em;
 }
 .dp-markdown :where(blockquote) {
-  border-inline-start: 0.25em solid var(--dp-border);
+  border-inline-start: 0.22em solid var(--dp-border);
   color: var(--dp-muted);
   padding-inline-start: 1em;
 }
 .dp-markdown :where(pre, code, kbd) {
-  font: 0.92em/1.65 var(--dp-mono);
-  background: var(--dp-surface);
-  border-radius: 0.3em;
-  padding: 0.12em 0.35em;
+  font: 0.9em/1.65 var(--dp-mono);
+  background: var(--dp-code-bg, var(--dp-surface));
+  border-radius: 0.32em;
+  padding: 0.14em 0.36em;
+}
+.dp-markdown :where(code) {
+  color: var(--dp-code, var(--dp-accent));
+  overflow-wrap: anywhere;
+}
+.dp-markdown :where(kbd) {
+  border: 1px solid var(--dp-border);
+  box-shadow: 0 1px var(--dp-border);
 }
 .dp-markdown :where(pre) {
+  box-sizing: border-box;
+  max-width: 100%;
   border-radius: var(--dp-radius);
-  padding: 1em 1.2em;
+  padding: 1em var(--dp-inset);
   overflow: auto;
+  tab-size: 2;
+  text-align: start;
 }
-.dp-markdown :where(pre code) { font: inherit; background: none; padding: 0; }
+.dp-markdown :where(pre code) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  padding: 0;
+  white-space: inherit;
+}
 .dp-markdown :where(table) {
   display: block;
+  max-width: 100%;
   overflow: auto;
   border-collapse: collapse;
-  font-size: 0.95em;
+  font-size: 0.94em;
+  line-height: 1.65;
+  overflow-wrap: normal;
 }
 .dp-markdown :where(th, td) {
   border: 1px solid var(--dp-border);
-  padding: 0.4em 0.85em;
+  padding: 0.6em 0.95em;
+  vertical-align: top;
 }
-.dp-markdown :where(th) { background: var(--dp-surface); }
+.dp-markdown :where(th) {
+  background: var(--dp-surface);
+  text-align: start;
+  white-space: nowrap;
+}
+.dp-markdown :where(tbody tr:nth-child(even)) {
+  background: color-mix(in srgb, var(--dp-surface) 55%, transparent);
+}
 
-.dp-markdown :where(.dp-container, .apidoc) {
+.dp-markdown :where(.dp-container, .apidoc, .custom-container, .markdown-alert) {
+  margin: var(--dp-spacing) 0;
   border-radius: var(--dp-radius);
+  padding: 1em var(--dp-inset);
   border: 1px solid var(--dp-border);
-  padding: 1em 1.2em;
 }
-.dp-markdown :where(.dp-container) {
+.dp-markdown :where(.dp-container, .custom-container, .markdown-alert) {
   --dp-marker: var(--dp-accent);
-  border-inline-start: 0.25em solid var(--dp-marker);
+  background: color-mix(in srgb, var(--dp-marker) 7%, var(--dp-bg));
+  border-color: color-mix(in srgb, var(--dp-marker) 22%, var(--dp-bg));
+  border-inline-start: 0.22em solid var(--dp-marker);
+  color: var(--dp-text);
 }
-.dp-markdown :where(.dp-container[data-type="tip"]) { --dp-marker: var(--dp-tip); }
-.dp-markdown :where(.dp-container[data-type="warning"]) { --dp-marker: var(--dp-warning); }
-.dp-markdown :where(.dp-container[data-type="danger"]) { --dp-marker: var(--dp-danger); }
-.dp-markdown :where(.dp-container-title, .apidoc-tab) {
-  font-weight: 600;
+.dp-markdown :where(.dp-container[data-type="tip"], .custom-container-tip, .markdown-alert-tip) {
+  --dp-marker: var(--dp-tip);
+}
+.dp-markdown :where(.dp-container[data-type="warning"], .custom-container-warning, .markdown-alert-warning) {
+  --dp-marker: var(--dp-warning);
+}
+.dp-markdown :where(.dp-container[data-type="danger"], .custom-container-danger, .markdown-alert-caution) {
+  --dp-marker: var(--dp-danger);
+}
+.dp-markdown :where(.dp-container[data-type="important"], .custom-container-important, .markdown-alert-important) {
+  --dp-marker: var(--dp-important);
+}
+.dp-markdown :where(.dp-container[data-type="details"], .custom-container-details) {
+  --dp-marker: var(--dp-muted);
+}
+.dp-markdown :where(.dp-container-title, .custom-container-title, .markdown-alert-title, .apidoc-tab) {
+  margin: 0;
+  font-weight: 650;
   color: var(--dp-marker, var(--dp-accent));
 }
-.dp-markdown :where(.apidoc-tab) { margin-block-start: 1em; }
+.dp-markdown :where(.dp-container-title, .custom-container-title, .markdown-alert-title) + :where(p, ul, ol) {
+  margin-block-start: 0.4em;
+}
+.dp-markdown :where(summary) { cursor: pointer; }
+.dp-markdown :where(.apidoc-tab) { margin-block: 1.25em 0.4em; color: var(--dp-heading); }
 .dp-markdown :where(.apidoc-api) {
   display: flex;
   align-items: baseline;
-  gap: 0.6em;
-  font-family: var(--dp-mono);
+  gap: 0.75em;
+  font: 0.94em/1.6 var(--dp-mono);
 }
 .dp-markdown :where(.apidoc-api-method) {
+  flex: none;
   background: var(--dp-surface);
   color: var(--dp-accent);
+  font-weight: 650;
   border-radius: 0.3em;
-  padding: 0.1em 0.45em;
+  padding: 0.12em 0.5em;
 }
+.dp-markdown :where(.apidoc-api-path) { min-width: 0; overflow-wrap: anywhere; }
+.dp-markdown :where(.apidoc-table-content .yes) { color: var(--dp-danger); font-weight: 600; }
 .dp-markdown :where(.apidoc-version) { margin-inline-start: 0.4em; color: var(--dp-muted); }
-.dp-markdown :where(summary) { cursor: pointer; }
 .dp-markdown > :where(:first-child),
-.dp-markdown :where(blockquote, .dp-container, .apidoc) > :where(:first-child) {
+.dp-markdown :where(blockquote, .dp-container, .custom-container, .markdown-alert, .apidoc) > :where(:first-child) {
   margin-block-start: 0;
 }
 .dp-markdown > :where(:last-child),
-.dp-markdown :where(blockquote, .dp-container, .apidoc) > :where(:last-child) {
+.dp-markdown :where(blockquote, .dp-container, .custom-container, .markdown-alert, .apidoc) > :where(:last-child) {
   margin-block-end: 0;
+}
+@media (max-width: 640px) {
+  :where(.dp-markdown) { --dp-inset: 0.95em; }
+  .dp-markdown :where(h1) { font-size: 1.7em; }
+  .dp-markdown :where(h2) { font-size: 1.32em; }
+  .dp-markdown :where(h3) { font-size: 1.13em; }
+  .dp-markdown :where(th, td) { padding: 0.55em 0.75em; }
+}
+@media print {
+  .dp-markdown :where(pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dp-markdown :where(h1, h2, h3, h4) { break-after: avoid; }
 }
