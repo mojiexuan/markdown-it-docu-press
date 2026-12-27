@@ -2,7 +2,7 @@
 
 [DocuPress 官方文档](https://doc.chenjiabao.com) · [快速开始](#快速开始) · [完整模式](#完整模式) · [导出文档](#导出文档) · [流式更新](#流式更新)
 
-markdown-it-docu-press 2.2 是面向浏览器、服务端和 AI 对话的 TypeScript Markdown 渲染库。基于 markdown-it，独立于 DOM、前端框架和模板引擎。两种渲染模式和导出模块可在同一项目中使用。
+markdown-it-docu-press 2.2.1 是面向浏览器、服务端和 AI 对话的 TypeScript Markdown 渲染库。基于 markdown-it，独立于 DOM、前端框架和模板引擎。两种渲染模式和导出模块可在同一项目中使用。
 
 - **轻量核心** `createMarkdown()` 同步输出 HTML 或 Token，适合 AI 逐字显示、编辑器预览和聊天记录。
 - **完整模式** `await createFullMarkdown()` 直接使用 DocuPress 的写作扩展，适合技术文章和包含公式、代码、图表的回复。
@@ -23,7 +23,7 @@ markdown-it-docu-press 2.2 是面向浏览器、服务端和 AI 对话的 TypeSc
 在应用目录中安装渲染引擎。
 
 ```sh
-npm install markdown-it-docu-press@^2.2.0
+npm install markdown-it-docu-press@^2.2.1
 ```
 
 包内包含 ES 模块、CommonJS 和 TypeScript 类型声明。轻量核心支持 Node.js 20.19.0 及以上，完整模式请使用 Node.js 22.12.0 或更高版本。常规安装包含两套模式。只导入主入口时，浏览器包不会引入完整模式依赖。仅需核心的独立项目可用 npm 的 `--omit=optional` 节省安装空间，该选项也会跳过项目中其他包的可选依赖。
@@ -63,7 +63,9 @@ const dispose = mountCodeBlocks(app);
 
 代码围栏支持 `ts [文件名] icon=ts`。将多个围栏放进 `::: code-group`，即可用方括号设置标签名，用 `file=src/main.ts` 单独设置文件名。可参考[带图标的代码组](https://doc.chenjiabao.com/writing/code.html#groups)和[前端接入](https://doc.chenjiabao.com/engine/frontend.html)。`codeBlocks: false` 关闭代码装饰，`language: "en"` 使用英文提示和接口文档标签。
 
-DocuPress 自动启用代码复制和分组切换。独立项目在 HTML 写入后调用 `mountCodeBlocks`，流式场景等 `await stream.end()` 和最终内容上屏后再挂载。固定的静态页面也可在入口中使用 `import "markdown-it-docu-press/code-controls.js"` 自动挂载。未执行脚本时，读者仍可看到全部示例。
+DocuPress 自动启用代码复制和分组切换。复制成功后按钮原位显示对勾，2 秒后恢复。期间可再次点击复制并重新计时。
+
+独立项目在 HTML 写入后调用 `mountCodeBlocks`，流式场景等 `await stream.end()` 和最终内容上屏后再挂载。固定的静态页面也可在入口中使用 `import "markdown-it-docu-press/code-controls.js"` 自动挂载。未执行脚本时，读者仍可看到全部示例。
 
 `full.css` 已包含基础主题、KaTeX 样式和字体引用。`md.renderInline(text)` 同步返回行内 HTML。`renderPage(source, { transformTokens(tokens) { … } })` 可在高亮前改写链接等 Token。每篇文档独立初始化插件，避免并发时目录和脚注互相影响。支持 `components`、`classes`、`setup` 和 `fences`，自定义围栏优先。可通过 `shiki: false` 关闭默认围栏高亮。
 

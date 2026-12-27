@@ -3,7 +3,7 @@ lang: en
 ---
 # DocuPress export guide
 
-`markdown-it-docu-press` 2.2.0 renders your Markdown once. Use the same document to produce a web page, an editable draft, a printout and an image.
+`markdown-it-docu-press` 2.2.1 renders your Markdown once. Use the same document to produce a web page, an editable draft, a printout and an image.
 
 ## Start with a web page
 

@@ -3,7 +3,7 @@ lang: zh-CN
 ---
 # DocuPress 导出指南
 
-`markdown-it-docu-press` 2.2.0 可以把同一份 Markdown 导出为四种格式。即使同时需要网页、可编辑文档和打印稿，引擎也只渲染一次 Markdown。
+`markdown-it-docu-press` 2.2.1 可以把同一份 Markdown 导出为四种格式。即使同时需要网页、可编辑文档和打印稿，引擎也只渲染一次 Markdown。
 
 ## 先生成一个网页
 
