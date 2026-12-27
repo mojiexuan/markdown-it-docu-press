@@ -68,6 +68,30 @@ test("long text wraps while code and wide tables can scroll inside the Markdown 
   }
 });
 
+test("alerts, nested containers and quotes have no accent stripe on either side", t => {
+  const window = fixture(t, `
+    <article class="dp-markdown">
+      <blockquote>Quote</blockquote>
+      <aside class="dp-container" data-type="info">Info</aside>
+      <details open class="custom-container custom-container-details">
+        <summary>Details</summary>
+        <div class="markdown-alert markdown-alert-tip">Tip</div>
+      </details>
+    </article>`);
+  apply(window, theme);
+  apply(window, full);
+  const article = window.document.querySelector("article");
+  for (const mode of ["light", "dark"]) {
+    article.dataset.theme = mode;
+    for (const el of article.querySelectorAll("blockquote, aside, details, div")) {
+      const style = window.getComputedStyle(el);
+      assert.equal(style.borderInlineStart, style.borderInlineEnd, el.tagName);
+      assert.equal(style.borderLeft, style.borderRight, el.tagName);
+      assert.equal(style.borderLeft, style.borderTop, el.tagName);
+    }
+  }
+});
+
 test("a single wrapper class customizes colors and typography across light and dark modes", t => {
   // Load the consumer's class first to exercise the specificity of the shipped defaults.
   const window = fixture(t, `

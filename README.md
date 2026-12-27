@@ -263,7 +263,7 @@ md.render("~~~diagram\nA -> B\n~~~");
 .chat.dp-markdown[data-theme="dark"] {
   --dp-accent: #79deb7;
 }
-.chat .dp-container[data-type="tip"] { border-inline-start-width: 5px; }
+.chat .dp-container[data-type="tip"] { --dp-radius: 16px; }
 ```
 
 也可完全使用自己的样式。`createMarkdown({ classes: { h2: "title", a: "link", pre: "panel", code: "mono" } })` 会为标准元素追加类名。自定义组件、图表和高亮器自行控制生成的 HTML。

@@ -102,7 +102,6 @@
   margin-block: 2em;
 }
 .dp-markdown :where(blockquote) {
-  border-inline-start: 0.22em solid var(--dp-border);
   color: var(--dp-muted);
   padding-inline-start: 1em;
 }
@@ -169,7 +168,6 @@
   --dp-marker: var(--dp-accent);
   background: color-mix(in srgb, var(--dp-marker) 7%, var(--dp-bg));
   border-color: color-mix(in srgb, var(--dp-marker) 22%, var(--dp-bg));
-  border-inline-start: 0.22em solid var(--dp-marker);
   color: var(--dp-text);
 }
 .dp-markdown :where(.dp-container[data-type="tip"], .custom-container-tip, .markdown-alert-tip) {
