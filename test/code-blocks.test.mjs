@@ -179,6 +179,67 @@ test("copy extracts only highlighted code and ignores extra clicks while pending
   dispose();
 });
 
+test("the success check resets two seconds after the last copy, independently for each block", async t => {
+  const md = await createFullMarkdown({ shiki: false });
+  const { document, navigator } = new JSDOM(await md.render(first + "\n\n" + second)).window;
+  const writes = [];
+  Object.defineProperty(navigator, "clipboard", { value: { async writeText(code) { writes.push(code); } } });
+  const dispose = mountCodeBlocks(document);
+  t.after(dispose);
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const [a, b] = document.querySelectorAll(".dp-code-copy");
+  const [statusA, statusB] = document.querySelectorAll('[role="status"]');
+  a.focus();
+  a.click();
+  b.click();
+  await setImmediate();
+  assert.equal(statusA.textContent, "已复制");
+  assert.equal(a.hasAttribute("data-copied"), true);
+  assert.equal(a.getAttribute("aria-label"), "复制代码");
+  assert.equal(a.disabled, false);
+  assert.equal(document.activeElement, a);
+  t.mock.timers.tick(1500);
+  a.click();
+  await setImmediate();
+  assert.equal(writes.length, 3);
+  assert.equal(writes[2], writes[0]);
+  t.mock.timers.tick(500);
+  assert.equal(b.hasAttribute("data-copied"), false);
+  assert.equal(statusB.textContent, "");
+  t.mock.timers.tick(1499);
+  assert.equal(a.hasAttribute("data-copied"), true);
+  t.mock.timers.tick(1);
+  assert.equal(a.hasAttribute("data-copied"), false);
+  assert.equal(statusA.textContent, "");
+  assert.equal(a.title, "复制代码");
+  a.click();
+  await setImmediate();
+  assert.equal(writes.length, 4);
+  assert.equal(a.hasAttribute("data-copied"), true);
+});
+
+test("disposing pending copy controls prevents a late fallback from taking focus", async () => {
+  const md = await createFullMarkdown({ shiki: false });
+  const { document, navigator } = new JSDOM(await md.render(first)).window;
+  let reject, attempts = 0;
+  Object.defineProperty(navigator, "clipboard", { value: { writeText() {
+    attempts++;
+    return new Promise((_, fail) => { reject = fail; });
+  } } });
+  let fallback = false;
+  document.execCommand = () => { fallback = true; return true; };
+  const dispose = mountCodeBlocks(document);
+  const button = document.querySelector(".dp-code-copy");
+  button.click();
+  dispose();
+  reject(Error("denied"));
+  await setImmediate();
+  button.click();
+  assert.equal(attempts, 1);
+  assert.equal(fallback, false);
+  assert.equal(document.querySelector(".dp-code-feedback"), null);
+});
+
 test("local copy fallback restores focus and reports success and failure", async () => {
   const md = await createFullMarkdown({ shiki: false });
   const { document, navigator } = new JSDOM(await md.render(second)).window;
@@ -198,6 +259,8 @@ test("local copy fallback restores focus and reports success and failure", async
     await setImmediate();
     assert.deepEqual(commands.at(-1), ["copy", "<template>Hello</template>"]);
     assert.equal(document.querySelector('[role="status"]').textContent, expected);
+    assert.equal(button.hasAttribute("data-copied"), expected === "OK");
+    assert.equal(button.getAttribute("aria-label"), "Copy");
     assert.equal(document.activeElement, button);
     assert.equal(document.querySelector("textarea"), null);
   }

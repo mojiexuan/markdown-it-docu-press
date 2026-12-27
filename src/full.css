@@ -221,10 +221,27 @@
   border-radius: 0.1rem;
   background: var(--dp-code-bg, var(--dp-surface));
 }
-.dp-markdown :where(.dp-code:hover .dp-code-copy, .dp-code:focus-within .dp-code-copy) { opacity: 1; }
-.dp-markdown :where(.dp-code:is(:hover, :focus-within) .dp-code-lang:has(~ .dp-code-copy)) { visibility: hidden; }
-.dp-markdown :where(.dp-code-copy:hover) { color: var(--dp-accent); }
-.dp-markdown :where(.dp-code-feedback:not(:empty)) {
+.dp-markdown :where(.dp-code:is(:hover, :focus-within) .dp-code-copy, .dp-code-copy[data-copied]) { opacity: 1; }
+.dp-markdown :where(.dp-code:is(:hover, :focus-within) .dp-code-lang:has(~ .dp-code-copy),
+  .dp-code-lang:has(~ .dp-code-copy[data-copied])) { visibility: hidden; }
+.dp-markdown :where(.dp-code-copy:hover, .dp-code-copy[data-copied]) { color: var(--dp-accent); }
+.dp-markdown :where(.dp-code-copy[data-copied])::before {
+  width: 1rem;
+  height: 0.52rem;
+  border-width: 0 0 0.14rem 0.14rem;
+  border-radius: 0 0 0 0.1rem;
+  transform: translateY(-0.1rem) rotate(-45deg);
+}
+.dp-markdown :where(.dp-code-copy[data-copied])::after { content: none; }
+/* Keep the localized success message available to screen readers. */
+.dp-markdown :where(.dp-code-copy[data-copied] + .dp-code-feedback) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dp-markdown :where(.dp-code-copy:not([data-copied]) + .dp-code-feedback:not(:empty)) {
   inset-inline-end: 3rem;
   padding: 0.42rem 0.7rem;
   background: var(--dp-heading);

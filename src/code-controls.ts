@@ -5,7 +5,8 @@ export interface CodeControlOptions {
   group?: string;
 }
 
-async function copyText(doc: Document, code: HTMLElement) {
+async function copyText(button: HTMLButtonElement, code: HTMLElement) {
+  const doc = button.ownerDocument;
   const text = (code.textContent ?? "").replace(/\r?\n$/, "");
   const clipboard = doc.defaultView?.navigator.clipboard;
   try {
@@ -15,6 +16,8 @@ async function copyText(doc: Document, code: HTMLElement) {
     }
   } catch { /* Local files and embedded previews can block clipboard access. */ }
 
+  // A rejected clipboard request may resolve after the controls were disposed.
+  if (!button.parentNode) return false;
   const focused = doc.activeElement as HTMLElement | null;
   const field = doc.createElement("textarea");
   field.readOnly = true;
@@ -116,15 +119,22 @@ export function mountCodeBlocks(root: Document | HTMLElement, options: CodeContr
     button.onclick = async () => {
       if (button.hasAttribute("aria-busy")) return;
       button.setAttribute("aria-busy", "true");
-      const copied = await copyText(doc, code).catch(() => false);
+      const copied = await copyText(button, code).catch(() => false);
       if (!button.parentNode) return;
       button.removeAttribute("aria-busy");
       clearTimeout(timer);
+      button.toggleAttribute("data-copied", copied);
+      button.title = copied ? "" : copy;
       feedback.textContent = copied ? success : failure;
-      timer = setTimeout(() => { feedback.textContent = ""; }, 1600);
+      timer = setTimeout(() => {
+        button.removeAttribute("data-copied");
+        button.title = copy;
+        feedback.textContent = "";
+      }, 2000);
     };
     cleanup.push(() => {
       clearTimeout(timer);
+      button.onclick = null;
       button.remove();
       feedback.remove();
     });
