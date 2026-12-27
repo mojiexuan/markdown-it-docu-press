@@ -1,5 +1,6 @@
 import type { BlockPatch } from "./stream-block.js";
 import type { StreamUpdate } from "./stream.js";
+export { mountCodeBlocks, type CodeControlOptions } from "./code-controls.js";
 
 // Distinguish the renderer's original open state from a user toggle.
 const initiallyOpen = new WeakSet<Element>();

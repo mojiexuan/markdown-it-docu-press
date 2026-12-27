@@ -73,6 +73,7 @@
       "types": { "require": "./dist/theme.css.d.cts", "default": "./dist/theme.css.d.ts" },
       "default": "./dist/theme.css"
     },
+    "./code-controls.js": "./dist/code-controls.global.js",
     "./package.json": "./package.json"
   },
   "sideEffects": ["**/*.css"],

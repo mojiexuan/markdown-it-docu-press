@@ -4,6 +4,10 @@ import { createFullStream, type FullMarkdownStream, type FullStreamOptions } fro
 export type { FullMarkdownStream, FullStreamOptions } from "./full-stream.js";
 
 export interface FullMarkdownOptions extends MarkdownOptions {
+  /** Language for built-in notices and API documentation. Defaults to Chinese. */
+  language?: string;
+  /** Decorate standard fences with captions, language badges and code group support. */
+  codeBlocks?: boolean;
   /** Set false to render native fences without loading Shiki. Custom fences take precedence. */
   shiki?: boolean;
 }

@@ -1,0 +1,150 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { setImmediate } from "node:timers/promises";
+import { JSDOM } from "jsdom";
+import { createFullMarkdown } from "markdown-it-docu-press/full";
+import { mountCodeBlocks } from "markdown-it-docu-press/dom";
+
+const first = '~~~ts [TypeScript] icon=ts file="src/my app.ts" {1} /answer/\nconst answer = 42;\nnext();\n~~~';
+const second = "~~~vue [Vue 3] icon=vue\n<template>Hello</template>\n~~~";
+const group = ["::: code-group Framework", first, second, ":::"].join("\n\n");
+
+test("full renderers localize built-in notices without changing user titles or adjacent documents", async () => {
+  const en = await createFullMarkdown({ language: "en-US" });
+  const zh = await createFullMarkdown();
+  const sample = "> [!note]\n> Text\n\n:::: details\n::: tip My tip\nText\n:::\n::::";
+  const [first, second] = await Promise.all([en.render(sample), zh.render(sample)]);
+  const labels = html => Array.from(JSDOM.fragment(html).querySelectorAll(
+    ".markdown-alert-title, .custom-container-title"), el => el.textContent);
+  assert.deepEqual(labels(first), ["Note", "Details", "My tip"]);
+  assert.deepEqual(labels(second), ["注", "详情", "My tip"]);
+});
+
+test("code groups preserve Shiki annotations, filenames and readable panels before hydration", async () => {
+  const md = await createFullMarkdown();
+  const source = ":::: details Example\n" + group + "\n::::";
+  const stream = md.createStream({ debounceMs: 0 });
+  stream.push(source.slice(0, -8));
+  assert.doesNotMatch(stream.flush(), /dp-code-group|shiki/);
+  const html = await stream.end(source.slice(-8));
+  assert.equal(html, await md.render(source));
+  const body = JSDOM.fragment(html);
+  const panels = body.querySelectorAll("details .dp-code-group > .dp-code");
+  assert.deepEqual(Array.from(panels, el => el.dataset.tab), ["TypeScript", "Vue 3"]);
+  assert.equal(body.querySelector("[hidden], button"), null);
+  assert.equal(panels[0].querySelector(".dp-code-name").lastChild.textContent, "src/my app.ts");
+  assert.ok(panels[0].querySelector('.dp-code-icon[data-icon="ts"][aria-hidden="true"]'));
+  assert.equal(panels[0].querySelector(".dp-code-lang").textContent, "ts");
+  assert.equal(panels[0].querySelector("pre.shiki .highlighted .highlighted-word").textContent, "answer");
+  assert.equal(panels[1].querySelector("code").textContent.trim(), "<template>Hello</template>");
+});
+
+test("group titles, tab labels, icons and filenames remain plain text after mounting", async () => {
+  const md = await createFullMarkdown({ shiki: false });
+  const source = [
+    '::: code-group <img onerror="evil">', '~~~js ["><img src=x>] icon="<script>" file="a & <b>.js"',
+    "<iframe>", "~~~", "", second, ":::",
+  ].join("\n");
+  const { document } = new JSDOM(await md.render(source)).window;
+  const dispose = mountCodeBlocks(document);
+  assert.equal(document.querySelector("img,script,iframe,b,[onerror]"), null);
+  assert.equal(document.querySelector('[role="tablist"]').getAttribute("aria-label"), '<img onerror="evil">');
+  assert.equal(document.querySelector('[role="tab"]').lastChild.textContent, '"><img src=x>');
+  assert.equal(document.querySelector(".dp-code-name").lastChild.textContent, "a & <b>.js");
+  assert.equal(document.querySelector("code.language-js").textContent.trim(), "<iframe>");
+  dispose();
+});
+
+test("opt-out keeps highlighting and mixed or custom fences never hide content in tabs", async () => {
+  const plain = await createFullMarkdown({ codeBlocks: false });
+  const body = JSDOM.fragment(await plain.render(first));
+  assert.equal(body.querySelector(".dp-code"), null);
+  assert.ok(body.querySelector("pre.shiki .highlighted"));
+  const custom = await createFullMarkdown({ fences: { ts: () => "<pre>Custom</pre>" } });
+  const output = JSDOM.fragment(await custom.render(group));
+  assert.equal(output.querySelector(".dp-code-group"), null);
+  assert.equal(output.querySelector("pre").textContent, "Custom");
+  assert.equal(output.querySelector(".dp-code-lang").textContent, "vue");
+  const native = await createFullMarkdown({ shiki: false });
+  const mixed = JSDOM.fragment(await native.render(group.replace(second, "**more**\n\n" + second)));
+  assert.equal(mixed.querySelector(".dp-code-group"), null);
+  assert.equal(mixed.querySelector("strong").textContent, "more");
+  assert.equal(mixed.querySelectorAll("pre code").length, 2);
+});
+
+test("groups handle click and keyboard navigation independently and restore the original DOM", async () => {
+  const md = await createFullMarkdown({ shiki: false });
+  const html = await md.render(group);
+  const { document, KeyboardEvent } = new JSDOM("<article>" + html.repeat(2) + "</article>").window;
+  const root = document.querySelector("article");
+  const original = root.innerHTML;
+  const dispose = mountCodeBlocks(root);
+  mountCodeBlocks(root)();
+  assert.equal(root.querySelectorAll('[role="tablist"]').length, 2);
+  assert.equal(root.querySelectorAll(".dp-code-copy").length, 4);
+  const [a, b, c, d] = root.querySelectorAll('[role="tab"]');
+  const panel = tab => document.getElementById(tab.getAttribute("aria-controls"));
+  assert.ok(a.querySelector('.dp-code-icon[data-icon="ts"]'));
+  for (const tab of [a, b, c, d]) {
+    assert.equal(panel(tab).getAttribute("aria-labelledby"), tab.id);
+    assert.equal(panel(tab).getAttribute("role"), "tabpanel");
+  }
+  b.click();
+  assert.deepEqual([a, b, c, d].map(tab => panel(tab).hidden), [true, false, false, true]);
+  for (const [from, key, to] of [[b, "ArrowRight", a], [a, "ArrowLeft", b], [b, "Home", a], [a, "End", b]]) {
+    from.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    assert.equal(document.activeElement, to);
+    assert.equal(to.getAttribute("aria-selected"), "true");
+    assert.equal(to.tabIndex, 0);
+    assert.equal(from.tabIndex, -1);
+    assert.equal(panel(to).hidden, false);
+    assert.equal(panel(from).hidden, true);
+  }
+  dispose();
+  dispose();
+  assert.equal(root.innerHTML, original);
+  mountCodeBlocks(root)();
+  assert.equal(root.innerHTML, original);
+});
+
+test("copy extracts only highlighted code and ignores extra clicks while pending", async () => {
+  const md = await createFullMarkdown();
+  const { document, navigator } = new JSDOM('<html lang="en"><body>' + await md.render(first)).window;
+  const writes = [];
+  Object.defineProperty(navigator, "clipboard", { value: { async writeText(code) { writes.push(code); } } });
+  const dispose = mountCodeBlocks(document);
+  const button = document.querySelector(".dp-code-copy");
+  assert.equal(button.getAttribute("aria-label"), "Copy code");
+  button.click();
+  button.click();
+  await setImmediate();
+  assert.deepEqual(writes, ["const answer = 42;\nnext();"]);
+  assert.equal(button.hasAttribute("aria-busy"), false);
+  assert.equal(document.querySelector('[role="status"]').textContent, "Copied");
+  dispose();
+});
+
+test("local copy fallback restores focus and reports success and failure", async () => {
+  const md = await createFullMarkdown({ shiki: false });
+  const { document, navigator } = new JSDOM(await md.render(second)).window;
+  Object.defineProperty(navigator, "clipboard", { value: { async writeText() { throw Error("denied"); } } });
+  const commands = [];
+  document.execCommand = command => {
+    const field = document.activeElement;
+    commands.push([command, field.value.slice(field.selectionStart, field.selectionEnd)]);
+    return commands.length === 1;
+  };
+  const dispose = mountCodeBlocks(document, { copy: "Copy", copied: "OK", failed: "Retry" });
+  const button = document.querySelector(".dp-code-copy");
+  assert.equal(button.title, "Copy");
+  button.focus();
+  for (const expected of ["OK", "Retry"]) {
+    button.click();
+    await setImmediate();
+    assert.deepEqual(commands.at(-1), ["copy", "<template>Hello</template>"]);
+    assert.equal(document.querySelector('[role="status"]').textContent, expected);
+    assert.equal(document.activeElement, button);
+    assert.equal(document.querySelector("textarea"), null);
+  }
+  dispose();
+});

@@ -1,5 +1,6 @@
 import { createMarkdown, type Component, type Env, type MarkdownIt, type Token } from "./index.js";
 import { apiDocPlugin } from "./apidoc.js";
+import { codeGroup, codeInfo, installCodeBlocks } from "./code-blocks.js";
 import { chartPlugin } from "./chart.js";
 import { alert } from "@mdit/plugin-alert";
 import { figure } from "@mdit/plugin-figure";
@@ -23,13 +24,17 @@ import sup from "markdown-it-sup";
 import toc, { type TocOptions } from "markdown-it-toc-done-right";
 import type { FullMarkdownOptions, RenderPageOptions, RenderedPage } from "./full.js";
 
-const labels: Record<string, string> = {
+const chinese: Record<string, string> = {
   info: "信息", note: "注", warning: "警告", tip: "提示",
   danger: "危险", details: "详情", caution: "危险", important: "重要",
 };
+const english: Record<string, string> = {
+  info: "Info", note: "Note", warning: "Warning", tip: "Tip",
+  danger: "Danger", details: "Details", caution: "Caution", important: "Important",
+};
 
 // 核心负责解析和嵌套，站点保留原主题的 HTML 结构。
-const container: Component = ({ name, title, html, escapeHtml }) => {
+const createContainer = (labels: Record<string, string>): Component => ({ name, title, html, escapeHtml }) => {
   const label = escapeHtml(title || labels[name] || name);
   const classes = `custom-container custom-container-${name}`;
   if (name === "details") {
@@ -71,6 +76,8 @@ function installOutline(md: MarkdownIt, callback: (html: string) => void) {
 
 // A fresh parser isolates mutable plugin state while async highlighting is in flight.
 export function documentRenderer(options: FullMarkdownOptions) {
+  const labels = /^en\b/i.test(options.language ?? "") ? english : chinese;
+  const container = createContainer(labels);
   let outline = "";
   let chart: typeof import("./full-chart.js").renderChart | undefined;
   let hljs: typeof import("highlight.js").default | undefined;
@@ -81,6 +88,7 @@ export function documentRenderer(options: FullMarkdownOptions) {
       ...options.markdown,
     },
     components: {
+      ...(options.codeBlocks !== false && options.defaultComponents !== false && { "code-group": codeGroup }),
       ...(options.defaultComponents !== false && {
         info: container, tip: container, warning: container, danger: container, details: container,
       }),
@@ -116,11 +124,13 @@ export function documentRenderer(options: FullMarkdownOptions) {
           allowedAttributes: ["id", "class", "style", "data-*", "title", "target"],
         })
         .use(apiDocPlugin, {
+          language: options.language ?? "zh",
           highlight: (code, language) => hljs?.getLanguage(language)
             ? hljs.highlight(code, { language }).value : "",
         })
         .use(chartPlugin, { className: "chart-group", render: config => chart!(config) });
       options.setup?.(md);
+      installCodeBlocks(md, options.codeBlocks !== false, options.fences);
       installOutline(md, html => { outline = html; });
       // 属性插件会去掉围栏末尾的 {1,3-5}，先为 Shiki 保留原始行号。
       md.core.ruler.before("curly_attributes", "shiki_meta", ({ tokens }) => {
@@ -152,7 +162,7 @@ export function documentRenderer(options: FullMarkdownOptions) {
           }
         }
         if (token.type === "fence" && options.shiki !== false && !options.markdown?.highlight) {
-          const language = token.info.trim().split(/\s/, 1)[0]!;
+          const { language } = codeInfo(token);
           if (!options.fences || !Object.prototype.hasOwnProperty.call(options.fences, language)) fences.push(token);
         }
       }

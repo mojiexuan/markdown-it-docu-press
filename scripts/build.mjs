@@ -8,6 +8,11 @@ for (const name of ["theme", "full"]) {
   await copyFile("src/" + name + ".css", "dist/" + name + ".css");
   await writeFile("dist/" + name + ".css.d.ts", "export {};\n");
 }
+// Optional classic script for static sites, including file:// pages.
+await build({
+  stdin: { contents: 'import { mountCodeBlocks } from "./src/code-controls.ts"; mountCodeBlocks(document);', resolveDir: process.cwd() },
+  bundle: true, format: "iife", target: "es2020", minify: true, outfile: "dist/code-controls.global.js",
+});
 // The async factory lets CommonJS share the same ESM-only plugins and caches.
 await writeFile("dist/full.cjs",
   'exports.createFullMarkdown = options => import("./full.js").then(m => m.createFullMarkdown(options));\n');

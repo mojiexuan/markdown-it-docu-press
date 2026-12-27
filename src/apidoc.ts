@@ -35,6 +35,8 @@ export interface ApiDoc {
 }
 
 export interface ApiDocPluginOptions extends DirectiveOptions {
+  /** Language of the surrounding API labels. User content is left unchanged. */
+  language?: string;
   /** Return trusted markup inside <code>. An empty result uses escaped text. */
   highlight?: (code: string, language: string) => string;
   /** Replace the entire API block. All input fields contain raw, unescaped text. */
@@ -111,17 +113,20 @@ function renderApiDoc(
   data: ApiDoc,
   { className, escapeHtml: escape }: DirectiveContext,
   highlight: ApiDocPluginOptions["highlight"],
+  language?: string,
 ): string {
+  const en = /^en\b/i.test(language ?? "");
   function table(title: string, fields: ApiField[]) {
     if (!fields.length) return "";
     const rows = fields.map(field => {
       const name = field.value ? `${field.name}=${field.value}` : field.name;
       return `<tr><td>${escape(name)}</td><td>${escape(field.type)}</td>`
-        + (field.required ? '<td class="yes">是</td>' : '<td class="no">否</td>')
+        + (field.required ? '<td class="yes">' + (en ? "Yes" : "是") + "</td>" : '<td class="no">' + (en ? "No" : "否") + "</td>")
         + `<td>${escape(field.description)}</td></tr>`;
     });
     return `<div class="apidoc-tab">${title}</div><table class="apidoc-table-content">`
-      + "<thead><tr><th>参数名称</th><th>数据类型</th><th>是否必填</th><th>参数说明</th></tr></thead>"
+      + (en ? "<thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>"
+        : "<thead><tr><th>参数名称</th><th>数据类型</th><th>是否必填</th><th>参数说明</th></tr></thead>")
       + `<tbody>${rows.join("")}</tbody></table>`;
   }
 
@@ -142,14 +147,14 @@ function renderApiDoc(
     `<div class="apidoc-api-method apidoc-api-method-${method}">${data.method}</div>`,
     data.path ? `<div class="apidoc-api-path apidoc-api-path-${method}">${escape(data.path)}</div>` : "",
     "</div>",
-    data.description ? `<div class="apidoc-tab">接口描述</div><div class="apidoc-description">${escape(data.description)}</div>` : "",
-    table("请求头", data.header),
-    table("请求参数", data.param),
-    table("请求体", data.body),
-    table("响应成功", data.success),
-    sample("响应成功示例", data.successExample),
-    table("响应失败", data.error),
-    sample("响应失败示例", data.errorExample),
+    data.description ? `<div class="apidoc-tab">${en ? "Description" : "接口描述"}</div><div class="apidoc-description">${escape(data.description)}</div>` : "",
+    table(en ? "Headers" : "请求头", data.header),
+    table(en ? "Parameters" : "请求参数", data.param),
+    table(en ? "Request body" : "请求体", data.body),
+    table(en ? "Success" : "响应成功", data.success),
+    sample(en ? "Success example" : "响应成功示例", data.successExample),
+    table(en ? "Error" : "响应失败", data.error),
+    sample(en ? "Error example" : "响应失败示例", data.errorExample),
     "</section>",
   ].join("");
 }
@@ -157,6 +162,6 @@ function renderApiDoc(
 export function apiDocPlugin(md: MarkdownIt, options: ApiDocPluginOptions = {}): void {
   registerDirective(md, "apidoc", "api", options, context => {
     const data = parseApiDoc(context.source);
-    return options.render?.(data, context) ?? renderApiDoc(data, context, options.highlight);
+    return options.render?.(data, context) ?? renderApiDoc(data, context, options.highlight, options.language);
   });
 }

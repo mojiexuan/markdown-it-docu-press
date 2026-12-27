@@ -1,4 +1,5 @@
 import type { Token } from "./index.js";
+import { codeInfo } from "./code-blocks.js";
 import {
   createBundledHighlighter, createSingletonShorthands, guessEmbeddedLanguages, type ShikiTransformer,
 } from "shiki/core";
@@ -37,12 +38,11 @@ const trimLastLine: ShikiTransformer = {
 };
 
 export async function highlight(token: Token) {
-  const info = (typeof token.meta?.fenceInfo === "string" ? token.meta.fenceInfo : token.info).trim();
-  const language = info.split(/[\s{]/, 1)[0]!;
+  const { language, meta } = codeInfo(token);
   const lang = Object.prototype.hasOwnProperty.call(bundledLanguages, language) || language === "ansi" ? language : "text";
   const html = await codeToHtml(token.content, {
     lang,
-    meta: { __raw: info.slice(language.length).trim() },
+    meta: { __raw: meta },
     themes: { dark: "min-dark", light: "min-light" },
     defaultColor: false,
     transformers: [
@@ -58,7 +58,6 @@ export async function highlight(token: Token) {
       transformerRemoveNotationEscape(),
     ],
   });
-  // 仅替换已高亮的代码块，其余 Token 仍由核心渲染。
-  token.type = "html_block";
-  token.content = html + "\n";
+  // Keep the original fence and its metadata available for groups and captions.
+  token.meta = { ...token.meta, dpHighlighted: html + "\n" };
 }
