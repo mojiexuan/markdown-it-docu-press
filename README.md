@@ -1,8 +1,8 @@
 # markdown-it-docu-press
 
-[DocuPress 官方文档](https://doc.chenjiabao.com) · [快速开始](#快速开始) · [完整模式](#完整模式) · [流式更新](#流式更新)
+[DocuPress 官方文档](https://doc.chenjiabao.com) · [快速开始](#快速开始) · [完整模式](#完整模式) · [导出文档](#导出文档) · [流式更新](#流式更新)
 
-markdown-it-docu-press 2.1 是面向浏览器、服务端和 AI 对话的 TypeScript Markdown 渲染库。基于 markdown-it，独立于 DOM、前端框架和模板引擎。两个入口可以在同一项目中使用。
+markdown-it-docu-press 2.2 是面向浏览器、服务端和 AI 对话的 TypeScript Markdown 渲染库。基于 markdown-it，独立于 DOM、前端框架和模板引擎。两种渲染模式和导出模块可在同一项目中使用。
 
 - **轻量核心** `createMarkdown()` 同步输出 HTML 或 Token，适合 AI 逐字显示、编辑器预览和聊天记录。
 - **完整模式** `await createFullMarkdown()` 直接使用 DocuPress 的写作扩展，适合技术文章和包含公式、代码、图表的回复。
@@ -12,8 +12,9 @@ markdown-it-docu-press 2.1 是面向浏览器、服务端和 AI 对话的 TypeSc
 | 标题、列表、表格、删除线、代码块、五种提示与折叠容器 | 直接使用 `createMarkdown()` |
 | 增量渲染、自定义组件、代码围栏 | 使用 `md.createStream()`、`components` 和 `fences` |
 | 逐字淡入、DOM 更新、聊天记录、默认样式 | 按需导入 `/typewriter`、`/dom`、`/history` 和 `/theme.css` |
-| 接口文档、图表、YAML、编辑器预览 | 使用[可选入口](#可选入口)。图表需要渲染回调，YAML 和编辑器需要安装 `yaml` |
+| 接口文档、图表、YAML、编辑器预览 | 使用[可选入口](#可选入口)。图表需要渲染回调，常规安装包含 `yaml` |
 | 数学公式、任务列表、脚注、Emoji、目录、PlantUML、代码高亮、ECharts 和接口文档 | 使用 `/full`。也可以只给轻量核心[注册指定插件](#扩展语法) |
+| PDF、HTML、Word、PNG 长图 | 从 [`/export`](#导出文档) 导入 `createExporter` |
 
 **从 1.x 升级**时，使用 `/full` 恢复原有 Markdown 扩展、单换行、网址识别和排版替换。生成正文用 `await md.render(text)`，同时获取目录用 `await md.renderPage(text)`。原始 HTML 默认关闭。站点外壳和导航交给 DocuPress 的 TypeScript 主题处理。
 
@@ -22,7 +23,7 @@ markdown-it-docu-press 2.1 是面向浏览器、服务端和 AI 对话的 TypeSc
 在应用目录中安装渲染引擎。
 
 ```sh
-npm install markdown-it-docu-press@^2.1.0
+npm install markdown-it-docu-press@^2.2.0
 ```
 
 包内包含 ES 模块、CommonJS 和 TypeScript 类型声明。轻量核心支持 Node.js 20.19.0 及以上，完整模式请使用 Node.js 22.12.0 或更高版本。常规安装包含两套模式。只导入主入口时，浏览器包不会引入完整模式依赖。仅需核心的独立项目可用 npm 的 `--omit=optional` 节省安装空间，该选项也会跳过项目中其他包的可选依赖。
@@ -89,6 +90,64 @@ try {
 ```
 
 `push` 和 `flush` 使用轻量增量预览，支持 `debounceMs` 和 `maxWaitMs`。`await stream.end()` 对全文执行一次完整渲染，目录、脚注、公式等可能改写前文。中途调用 `dispose()` 可以取消最终更新。预览不执行自定义渲染器、原始 HTML 或插件。示例使用可信文本，对外部输入应检查 URL 并净化输出。逐字淡入和历史消息窗口使用下文的同步轻量核心。
+
+## 导出文档
+
+在[官网导出指南](https://doc.chenjiabao.com/engine/export.html)查看四种格式的样例。也可以将 [export.mjs](https://github.com/mojiexuan/markdown-it-docu-press/blob/main/examples/export.mjs) 与 [guide.md](https://github.com/mojiexuan/markdown-it-docu-press/blob/main/examples/guide.md) 放到项目的同一空目录，进入该目录运行 `node export.mjs`。安装包的 `examples/` 目录也包含这两个文件和英文版 `guide.en.md`。将英文版另存为 `guide.md` 即可导出英文示例。
+
+在 Node.js 22.12 及以上版本使用 `markdown-it-docu-press/export`。常规安装包含导出库，Chromium 浏览器需要单独准备。已安装 Edge 或 Chrome 时可直接尝试导出，也可以运行 `npx playwright-core install chromium`，或通过 `executablePath` 指定浏览器路径。
+
+```ts
+import { writeFile } from "node:fs/promises";
+import { createExporter } from "markdown-it-docu-press/export";
+
+const exporter = createExporter({
+  page: { width: 210, height: 297, margin: 18 },
+  width: 896, scale: 2,
+});
+const note = exporter.parse("# 观察记录\n\n$E=mc^2$\n\n<!-- pagebreak -->\n\n## 附录\n\n正文");
+await writeFile("note.html", await note.toHTML());
+await writeFile("note.pdf", await note.toPDF());
+await writeFile("note.docx", await note.toDOCX());
+await writeFile("note.png", await note.toPNG());
+```
+
+`parse` 创建文档对象，首次导出才解析正文。同一对象的四个方法共享一次 Markdown 渲染和图片解析，可以只调用需要的方法。HTML 返回字符串，其他格式返回 `Uint8Array`。修改正文后重新调用 `parse`。
+
+默认使用完整模式。通过 `full` 传入完整模式选项，或用 `engine` 传入已有的 `createMarkdown()` 或 `await createFullMarkdown()` 实例，沿用预览的语法和插件。文档标题优先使用 `title`，其次取 YAML 标题、首个一级标题。设置 `frontmatter: false` 可将开头的 YAML 当作正文。
+
+| 格式 | 排版与依赖 |
+| --- | --- |
+| HTML | 独立页面内嵌主题和图片。含公式时才嵌入 KaTeX 字体。可用 `theme: "dark"`、`contentWidth`、`css` 调整外观。 |
+| PDF | Node 按需启动独立的 Chromium 打印同一份 HTML，等待图片和字体就绪，保留背景、可选文字和标题大纲。 |
+| Word | 按需加载 `docx`，生成可编辑的标题、段落、列表、表格和公式。无法转换的公式保留 TeX 文本。Node 导出含 SVG、ECharts、WebP 或 AVIF 的 Word 文档需另装 `sharp`，浏览器使用 Canvas。 |
+| PNG 长图 | 以 `width` 指定屏幕宽度，`scale` 指定倍率，默认 896 CSS 像素和 2 倍。超长内容分段截图并拼接。超过 1.28 亿像素或高度 512000 像素时请调低倍率或拆分文档。 |
+
+### 分页与图片
+
+PDF 和 Word 默认使用 A4 纵向纸，四边各留 18 毫米。将 `page.width` 和 `page.height` 交换即可横向排版。标题尽量随下段显示，表头跨页重复，普通表格行保持完整，超高行和长代码块允许跨页。需要另起一页时，在两个段落之间单独写一行 `<!-- pagebreak -->`，上下各留一个空行。文档首尾和重复标记不会产生额外空页。屏幕 HTML 和 PNG 保持连续。
+
+四种格式共享 `fontFamily`、`fontSize` 和 `lineHeight`。Word 使用浅色文档样式，由阅读器按本机字体重新排版，自定义 CSS、复杂图表和换页位置可能与 PDF 有差异。排版固定的交付文件建议使用 PDF。
+
+导出器不会自行读取本地路径或下载远程图片。宿主可将授权资源映射到渲染后的地址，返回图片数据 URI 或带 MIME 类型的字节数组。
+
+```ts
+import { readFile } from "node:fs/promises";
+
+const image = await readFile("assets/plan.png");
+const withImages = createExporter({
+  resolveImage: src => src === "assets/plan.png"
+    ? { data: image, mime: "image/png" }
+    : undefined,
+});
+const html = await withImages.parse("![平面图](assets/plan.png)").toHTML();
+```
+
+缺图默认报错。设置 `missingImage: "alt"` 可保留替代文字。仅向 `css`、插件和原始 HTML 选项传入可信内容。
+
+### 浏览器和 Tauri
+
+浏览器和 WebView 可直接生成 HTML、DOCX。若要在宿主中打印或截图，提供 `adapter.renderPDF(html, options)`、`adapter.renderPNG(html, options)`，分别返回 `Promise<Uint8Array>`。适配器收到完整 HTML、纸张、宽度、倍率和超时设置。浏览器构建会排除 Playwright 和 Node 拼图模块，主渲染入口不引入导出代码。
 
 ## 扩展语法
 
@@ -309,7 +368,7 @@ const md = createMarkdown({
 @chartEnd
 ```
 
-使用 `/frontmatter` 或 `/editor` 时，请在项目中额外安装 YAML 解析器。主入口、DOM 更新器、接口文档和图表插件均可独立使用。
+常规安装已包含 `/frontmatter`、`/editor` 和导出使用的 YAML 解析器。省略可选依赖时，可为 `/frontmatter` 和 `/editor` 单独安装。主入口、DOM 更新器、接口文档和图表插件均可独立使用。
 
 ```sh
 npm install yaml@^2.9.1
@@ -324,7 +383,7 @@ const { data, content } = parseYaml("---\ntitle: 示例\n---\n正文");
 
 ### 编辑器与笔记摘要
 
-安装 `yaml` 后，可以使用 `markdown-it-docu-press/editor` 解析完整文档。此入口独立于 DOM 和编辑器框架，支持在 Web Worker 中生成可传输的排版结果。
+使用 `markdown-it-docu-press/editor` 解析完整文档。此入口独立于 DOM 和编辑器框架，支持在 Web Worker 中生成可传输的排版结果。
 
 ```ts
 import { extractExcerpt, imageSources, renderDocument, renderWriting } from "markdown-it-docu-press/editor";
@@ -354,10 +413,14 @@ const images = imageSources(source, options);
 | 命令 | 内容 |
 | --- | --- |
 | `npm test` | 构建、Node 测试、DOM 回归、ESM / CommonJS 消费端类型检查 |
+| `npm run test:word` | 在 Windows 上单独启动本机 Word，打开临时生成的 DOCX，重新分页后检查表格尾页、400 个编号和横向手动分页。需要下述文本提取工具。 |
 | `npm run example` | 生成示例 JS 和 CSS，打开 [examples/index.html](examples/index.html) 查看逐字输入、折叠组件和主题切换 |
+| `node examples/export.mjs` | 构建引擎后，在 `examples/` 生成四种格式的指南。再次运行前请先移走输出文件 |
 | `npm run size` | 使用 esbuild 打包面向浏览器的每个入口，输出压缩及 gzip 字节数 |
 | `npm run bench` | 固定分片比较全文、增量及延迟插件渲染，覆盖长段落、多层容器和引用，校验最终输出，预热后取五轮中位数 |
 | `npm pack` | 生成本地 npm 包 |
+
+导出回归使用本机 Chromium，或通过 `DOCUPRESS_CHROMIUM` 指定可执行文件。逐页文本检查使用 Poppler 的 `pdftotext`，也可将 `DOCUPRESS_PYTHON` 指向安装了 `pypdf` 的 Python。缺少相应工具时本地测试会标明跳过的检查。
 
 基准使用相同分片边界并关闭防抖，不含网络、框架或 DOM 布局成本。对比时请同时查看混合文档和单段长文。体积统计按入口独立计算，主入口数字已包含 markdown-it。
 

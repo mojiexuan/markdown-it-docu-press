@@ -1,5 +1,14 @@
 # 更新记录
 
+## 2.2.0
+
+- 增加独立的 [`markdown-it-docu-press/export`](https://doc.chenjiabao.com/engine/export.html) 入口，支持 HTML、PDF、可编辑 Word 文档和 PNG 长图。同一文档复用一次 Markdown 渲染，按需加载各格式的后端、字体与图片转换模块。随包提供中英文示例及生成脚本。
+- 支持自定义纸张、页边距和手动分页。PDF 和 Word 会处理标题跟随、表头重复、超高表格行和长代码块分页，避免文末表格引起空白尾页。
+- HTML 内嵌样式、图片及必要的数学字体。Node 使用独立 Chromium 打印和截图，浏览器和 Tauri 可以注入原生适配器。图片由宿主提供，YAML 解析器随常规安装提供。
+- 更新可定制的响应式明暗主题，去掉提示框、折叠块和引用块侧边的深色竖线。任务列表使用主题色勾选框，已完成的文字置灰并加删除线。
+- 完整模式支持带图标的代码分组和文件名，悬停或聚焦时可复制代码。修复围栏参数解析和打包时丢失代码控件的问题。
+- 修复流式更新时链接引用定义后缩进段落的解析，保留与全文渲染一致的上下文。
+
 ## 2.1.0
 
 - 新增 [完整模式](https://doc.chenjiabao.com/engine/full.html)。从 `markdown-it-docu-press/full` 导入 `createFullMarkdown`，一次启用 DocuPress 的标题目录、行内标记、脚注、任务列表、图片增强、公式、PlantUML、Shiki、接口文档和 ECharts SVG 等 Markdown 扩展。`/full.css` 包含基础主题和 KaTeX 样式。
