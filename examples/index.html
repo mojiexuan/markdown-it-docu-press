@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>流式渲染示例 · DocuPress</title>
+    <link rel="stylesheet" href="./bundle.css">
+    <script defer src="./bundle.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#475cde"/>
+          <path d="M8 8h10l6 6v10H8z" fill="white"/>
+          <path d="M18 8v6h6" fill="#abb6ff"/>
+          <path d="M12 16h4m-4 4h8" stroke="#475cde" stroke-width="2"/>
+        </svg>
+        DocuPress
+      </div>
+      <button id="theme" type="button">
+        <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 2.5v15a7.5 7.5 0 0 0 0-15" fill="currentColor"/>
+        </svg>
+        <span id="theme-label">切换主题</span>
+      </button>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>流式渲染示例</h1>
+          <p>编辑 Markdown 即时预览，或模拟分批收到 AI 回复，观察文字逐字淡入。</p>
+        </div>
+        <button id="play" type="button">开始播放</button>
+      </div>
+      <div class="workspace">
+        <section class="editor">
+          <div class="toolbar">
+            <label for="source">Markdown</label>
+            <button id="reset" type="button">恢复示例</button>
+          </div>
+          <textarea id="source" spellcheck="false" placeholder="在这里输入 Markdown…"># 一条流式消息
+
+模型持续返回文字。将**相邻片段**合并渲染，能减少页面更新次数。
+
+::: note 试试折叠这段提示
+等下方的标题出现后折叠这段提示，看看后续内容会不会让它重新展开。
+:::
+
+## 接收片段
+
+~~~ts
+writer.push("你好，")
+writer.push("Markdown！")
+await writer.end()
+~~~
+
+等 `end()` 完成，最后一个字也已清晰显示。</textarea>
+        </section>
+        <section class="preview">
+          <div class="toolbar">
+            <span>渲染结果</span>
+            <span role="status" id="status">即时预览</span>
+          </div>
+          <article id="output" class="dp-markdown"></article>
+        </section>
+        <footer>
+          <div>输入 <b id="chunks">0</b> 次 · 渲染 <b id="updates">0</b> 次</div>
+          <div title="最近一次非空 HTML 补丁的长度，按 UTF-16 码元计">
+            HTML 补丁
+            <span>保留 <b id="keep">0</b></span>
+            <span>删除 <b id="remove">0</b></span>
+            <span>写入 <b id="insert">0</b></span>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>
