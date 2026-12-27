@@ -247,14 +247,21 @@ md.render("~~~diagram\nA -> B\n~~~");
 
 ## 样式
 
-核心不注入 CSS。可直接导入 `markdown-it-docu-press/theme.css`，在输出容器加上 `class="dp-markdown"`。通过 `data-theme="light"` 或 `data-theme="dark"` 固定主题，省略时跟随系统。用自己的容器类覆盖变量。
+引擎自带响应式样式。轻量模式导入 `markdown-it-docu-press/theme.css`，完整模式导入 `markdown-it-docu-press/full.css`，给输出容器添加 `class="dp-markdown"`。DocuPress 自动完成这两步。代码块和表格可以单独横向滚动，图片根据容器宽度缩放。通过 `data-theme="light"` 或 `data-theme="dark"` 固定主题，省略时跟随系统。用自己的容器类覆盖变量。
 
 ```css
 .chat.dp-markdown {
   --dp-accent: #08795a;
+  --dp-font-size: 1rem;
+  --dp-line-height: 1.85;
+  --dp-spacing: 1em;
   --dp-radius: 12px;
   --dp-font: system-ui, sans-serif;
   --dp-mono: ui-monospace, monospace;
+}
+
+.chat.dp-markdown[data-theme="dark"] {
+  --dp-accent: #79deb7;
 }
 .chat .dp-container[data-type="tip"] { border-inline-start-width: 5px; }
 ```
