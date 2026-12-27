@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "declaration": false,
+    "noUncheckedSideEffectImports": true,
+    "allowArbitraryExtensions": true,
+    "verbatimModuleSyntax": false
+  },
+  "include": ["test/**/*.ts", "test/**/*.cts", "examples/main.ts"]
+}
