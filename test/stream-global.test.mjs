@@ -95,6 +95,27 @@ test("a stable definition restores caching and new definitions still rewrite ear
   assert.equal(costs[7], "![a]\n\n".length);
 });
 
+test("a hidden reference definition keeps its indented continuation in context", () => {
+  const md = createMarkdown();
+  for (const newline of ["\n", "\r\n"]) {
+    const first = ["# T", "[a]: /u", "    code", ""].join(newline);
+    const stream = md.createStream({ debounceMs: 0 });
+    stream.push(first);
+    assert.equal(stream.end("b"), md.render(first + "b"));
+
+    const updates = [];
+    const continued = md.createStream({ debounceMs: 0, onUpdate: e => updates.push(e) });
+    let text = "";
+    for (const chunk of [first, "b", newline + newline, "read [a]"]) {
+      text += chunk;
+      continued.push(chunk);
+      assert.equal(continued.html, md.render(text));
+    }
+    assert.equal(updates.at(-1).parsedLength, "read [a]".length);
+    assert.equal(continued.end(), md.render(text));
+  }
+});
+
 test("reference expansion limits are shared across committed blocks and changing lengths", () => {
   const md = createMarkdown();
   let source = "[x]: /" + "t".repeat(5999) + "\r\n\r\n";

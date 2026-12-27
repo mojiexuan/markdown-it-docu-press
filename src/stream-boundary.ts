@@ -24,11 +24,16 @@ export function splitAt(source: string, tokens: Token[], level = 0): [number, nu
       const blank = /^[ \t\r\n]*$/.test(source.slice(last, position));
       // An incomplete line can still turn into a list marker, an indented
       // continuation, a table divider or a setext heading. Keep its parent.
+      // Reference definitions produce no tokens. When they occupy a gap
+      // between blocks, the following line can be a paragraph continuation
+      // (even at four spaces of indentation). Keep that context until a
+      // blank line or another independent block boundary.
+      const adjacent = previous.map?.[1] === line;
       const fixed = previous.type === "heading_open" || previous.type === "hr"
         || previous.type === "fence" || previous.type === "dp_component";
       const complete = newline.test(source);
       newline.lastIndex = position;
-      if ((fixed && (blank || complete)) || (blank && (previous.type === "paragraph_open" || complete))) {
+      if ((fixed && (blank || (adjacent && complete))) || (blank && (previous.type === "paragraph_open" || complete))) {
         split = [position, i];
       }
     }
