@@ -47,15 +47,22 @@ md.renderTokens(tokens);           // "<h1>Hello</h1>\n"
 
 ```ts
 import { createFullMarkdown } from "markdown-it-docu-press/full";
+import { mountCodeBlocks } from "markdown-it-docu-press/dom";
 import "markdown-it-docu-press/full.css";
 
 const md = await createFullMarkdown();
-const source = "## 示例\n\n- [x] 完成推导\n\n$E = mc^2$\n\n~~~ts\nconst c = 299792458;\n~~~";
+const source = "## 示例\n\n- [x] 完成推导\n\n$E = mc^2$\n\n~~~ts [constants.ts] icon=ts\nconst c = 299792458;\n~~~";
 const { content, outline } = await md.renderPage(source);
 const app = document.getElementById("app")!;
 app.classList.add("dp-markdown");
 app.innerHTML = outline + content;
+const dispose = mountCodeBlocks(app);
+// 替换文章或卸载组件前调用 dispose()。
 ```
+
+代码围栏支持 `ts [文件名] icon=ts`。将多个围栏放进 `::: code-group`，即可用方括号设置标签名，用 `file=src/main.ts` 单独设置文件名。可参考[带图标的代码组](https://doc.chenjiabao.com/writing/code.html#groups)和[前端接入](https://doc.chenjiabao.com/engine/frontend.html)。`codeBlocks: false` 关闭代码装饰，`language: "en"` 使用英文提示和接口文档标签。
+
+DocuPress 自动启用代码复制和分组切换。独立项目在 HTML 写入后调用 `mountCodeBlocks`，流式场景等 `await stream.end()` 和最终内容上屏后再挂载。固定的静态页面也可在入口中使用 `import "markdown-it-docu-press/code-controls.js"` 自动挂载。未执行脚本时，读者仍可看到全部示例。
 
 `full.css` 已包含基础主题、KaTeX 样式和字体引用。`md.renderInline(text)` 同步返回行内 HTML。`renderPage(source, { transformTokens(tokens) { … } })` 可在高亮前改写链接等 Token。每篇文档独立初始化插件，避免并发时目录和脚注互相影响。支持 `components`、`classes`、`setup` 和 `fences`，自定义围栏优先。可通过 `shiki: false` 关闭默认围栏高亮。
 
