@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
+import { createFullMarkdown } from "markdown-it-docu-press/full";
 
 const theme = import.meta.resolve("markdown-it-docu-press/theme.css");
 const full = import.meta.resolve("markdown-it-docu-press/full.css");
@@ -65,6 +66,29 @@ test("long text wraps while code and wide tables can scroll inside the Markdown 
   }
   for (const selector of ["pre", "table"]) {
     assert.match(style(selector).overflowX, /^(auto|scroll)$/, selector);
+  }
+});
+
+test("read-only tasks use the theme accent and only completed labels are muted and struck through", async t => {
+  const md = await createFullMarkdown();
+  const html = await md.render("- [x] Parent\n  - [ ] Pending child");
+  const window = fixture(t, `<article class="dp-markdown">${html}
+    <span style="color: var(--dp-muted); accent-color: var(--dp-accent)"></span></article>`);
+  apply(window, theme);
+  apply(window, full);
+  const article = window.document.querySelector("article");
+  const [done, pending] = article.querySelectorAll("label");
+  const boxes = [...article.querySelectorAll('input[type="checkbox"]')];
+  assert.deepEqual(boxes.map(box => [box.checked, box.disabled]), [[true, true], [false, true]]);
+  const style = node => window.getComputedStyle(node);
+  for (const mode of ["light", "dark"]) {
+    article.dataset.theme = mode;
+    const reference = style(article.lastElementChild);
+    for (const box of boxes) assert.equal(style(box).accentColor, reference.accentColor);
+    assert.equal(style(done).color, reference.color);
+    assert.equal(style(done).textDecorationLine, "line-through");
+    assert.equal(style(pending).color, style(article).color);
+    assert.equal(style(pending).textDecorationLine, "none");
   }
 });
 

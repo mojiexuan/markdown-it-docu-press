@@ -8,8 +8,45 @@
 .dp-markdown :where(figcaption, .footnotes) { color: var(--dp-muted); font-size: 0.9em; }
 .dp-markdown :where(.task-list-item) { list-style: none; }
 .dp-markdown :where(.task-list-item-checkbox) {
+  font: inherit;
+  margin-block: 0;
   margin-inline: -1.45em 0.5em;
-  accent-color: var(--dp-tip);
+  vertical-align: -0.12em;
+  accent-color: var(--dp-accent);
+}
+/* Disabled native controls ignore accent-color. Keep native print and high-contrast rendering. */
+@media screen and (forced-colors: none) {
+  .dp-markdown :where(.task-list-item-checkbox) {
+    appearance: none;
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.95em;
+    height: 0.95em;
+    border: 1px solid var(--dp-muted);
+    border-radius: 0.2em;
+    background: transparent;
+    opacity: 1;
+  }
+  .dp-markdown :where(.task-list-item-checkbox:checked) {
+    background: var(--dp-accent);
+    border-color: var(--dp-accent);
+  }
+  .dp-markdown :where(.task-list-item-checkbox:checked)::before {
+    content: "";
+    position: absolute;
+    inset: 6%;
+    background: var(--dp-bg);
+    clip-path: polygon(0 48%, 14% 34%, 38% 58%, 85% 11%, 100% 26%, 38% 89%);
+  }
+}
+/* Style only this task's label so child tasks retain their own completion state. */
+.dp-markdown :where(.task-list-item-label:has(> .task-list-item-checkbox:checked)) {
+  color: var(--dp-muted);
+  text-decoration-line: line-through;
+}
+.dp-markdown :where(.task-list-item-label:has(> .task-list-item-checkbox:checked) :is(strong, a, code)) {
+  color: inherit;
 }
 .dp-markdown :where(.katex-display) { overflow: auto hidden; padding-block: 0.25em; }
 .dp-markdown :where(.spoiler) { background: var(--dp-border); border-radius: 0.2em; }
