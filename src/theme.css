@@ -1,0 +1,147 @@
+/* Optional, scoped defaults. Override the variables on your own wrapper. */
+:where(.dp-markdown) {
+  --dp-bg: #fff;
+  --dp-text: #344054;
+  --dp-heading: #172235;
+  --dp-muted: #58687f;
+  --dp-accent: #315fc8;
+  --dp-surface: #f4f6fa;
+  --dp-border: #dce2ec;
+  --dp-tip: #08795a;
+  --dp-warning: #975306;
+  --dp-danger: #bc2a3b;
+  --dp-radius: 0.5rem;
+  --dp-font: system-ui, sans-serif;
+  --dp-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color-scheme: light;
+  color: var(--dp-text);
+  background: var(--dp-bg);
+  font-family: var(--dp-font);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+:where(.dp-markdown[data-theme="dark"]) {
+  color-scheme: dark;
+  --dp-bg: #171b24;
+  --dp-text: #d4dbe8;
+  --dp-heading: #f4f6fb;
+  --dp-muted: #a6b4ca;
+  --dp-accent: #92b4ff;
+  --dp-surface: #222936;
+  --dp-border: #384254;
+  --dp-tip: #6bdcba;
+  --dp-warning: #ffbf75;
+  --dp-danger: #ff8e9c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(.dp-markdown:not([data-theme])) {
+    color-scheme: dark;
+    --dp-bg: #171b24;
+    --dp-text: #d4dbe8;
+    --dp-heading: #f4f6fb;
+    --dp-muted: #a6b4ca;
+    --dp-accent: #92b4ff;
+    --dp-surface: #222936;
+    --dp-border: #384254;
+    --dp-tip: #6bdcba;
+    --dp-warning: #ffbf75;
+    --dp-danger: #ff8e9c;
+  }
+}
+
+.dp-markdown :where(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.4em 0.55em;
+  color: var(--dp-heading);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.dp-markdown :where(h1) { font-size: 1.85em; }
+.dp-markdown :where(h2) { font-size: 1.45em; }
+.dp-markdown :where(h3) { font-size: 1.2em; }
+.dp-markdown :where(h4, h5, h6) { font-size: 1em; }
+.dp-markdown :where(p, ul, ol, pre, blockquote, table, .dp-container, .apidoc) {
+  margin: 1em 0;
+}
+.dp-markdown :where(ol, ul) { padding-inline-start: 1.6em; }
+.dp-markdown :where(li > ol, li > ul) { margin-block: 0; }
+.dp-markdown :where(a) {
+  color: var(--dp-accent);
+  text-underline-offset: 0.2em;
+}
+.dp-markdown :where(strong, th) { color: var(--dp-heading); }
+.dp-markdown :where(img, .chart svg) { max-width: 100%; height: auto; }
+.dp-markdown :where(hr) {
+  border: 0;
+  border-top: 1px solid var(--dp-border);
+  margin-block: 2em;
+}
+.dp-markdown :where(blockquote) {
+  border-inline-start: 0.25em solid var(--dp-border);
+  color: var(--dp-muted);
+  padding-inline-start: 1em;
+}
+.dp-markdown :where(pre, code, kbd) {
+  font: 0.92em/1.65 var(--dp-mono);
+  background: var(--dp-surface);
+  border-radius: 0.3em;
+  padding: 0.12em 0.35em;
+}
+.dp-markdown :where(pre) {
+  border-radius: var(--dp-radius);
+  padding: 1em 1.2em;
+  overflow: auto;
+}
+.dp-markdown :where(pre code) { font: inherit; background: none; padding: 0; }
+.dp-markdown :where(table) {
+  display: block;
+  overflow: auto;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+.dp-markdown :where(th, td) {
+  border: 1px solid var(--dp-border);
+  padding: 0.4em 0.85em;
+}
+.dp-markdown :where(th) { background: var(--dp-surface); }
+
+.dp-markdown :where(.dp-container, .apidoc) {
+  border-radius: var(--dp-radius);
+  border: 1px solid var(--dp-border);
+  padding: 1em 1.2em;
+}
+.dp-markdown :where(.dp-container) {
+  --dp-marker: var(--dp-accent);
+  border-inline-start: 0.25em solid var(--dp-marker);
+}
+.dp-markdown :where(.dp-container[data-type="tip"]) { --dp-marker: var(--dp-tip); }
+.dp-markdown :where(.dp-container[data-type="warning"]) { --dp-marker: var(--dp-warning); }
+.dp-markdown :where(.dp-container[data-type="danger"]) { --dp-marker: var(--dp-danger); }
+.dp-markdown :where(.dp-container-title, .apidoc-tab) {
+  font-weight: 600;
+  color: var(--dp-marker, var(--dp-accent));
+}
+.dp-markdown :where(.apidoc-tab) { margin-block-start: 1em; }
+.dp-markdown :where(.apidoc-api) {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font-family: var(--dp-mono);
+}
+.dp-markdown :where(.apidoc-api-method) {
+  background: var(--dp-surface);
+  color: var(--dp-accent);
+  border-radius: 0.3em;
+  padding: 0.1em 0.45em;
+}
+.dp-markdown :where(.apidoc-version) { margin-inline-start: 0.4em; color: var(--dp-muted); }
+.dp-markdown :where(summary) { cursor: pointer; }
+.dp-markdown > :where(:first-child),
+.dp-markdown :where(blockquote, .dp-container, .apidoc) > :where(:first-child) {
+  margin-block-start: 0;
+}
+.dp-markdown > :where(:last-child),
+.dp-markdown :where(blockquote, .dp-container, .apidoc) > :where(:last-child) {
+  margin-block-end: 0;
+}

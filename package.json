@@ -1,81 +1,135 @@
 {
   "name": "markdown-it-docu-press",
-  "version": "1.0.6",
-  "description": "静态站点生成器",
+  "version": "2.1.0",
+  "description": "Incremental Markdown for AI streams and a full DocuPress renderer with math, charts, syntax highlighting and typed components",
   "type": "module",
   "license": "ISC",
   "author": "陈佳宝 mail@chenjiabao.com",
-  "main": "./dist/cjs/index.js",
-  "module": "./dist/esm/index.js",
-  "types": "./dist/esm/index.d.ts",
-  "keywords": [
-    "DocuPress",
-    "markdown-it",
-    "markdown-it-plugin",
-    "markdown"
-  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/mojiexuan/markdown-it-docu-press.git"
+    "url": "git+https://github.com/mojiexuan/markdown-it-docu-press.git"
   },
   "homepage": "https://doc.chenjiabao.com",
-  "exports": {
-    ".": {
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js"
+  "keywords": ["DocuPress", "markdown-it", "markdown-it-plugin", "markdown", "typescript", "streaming", "incremental"],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "editor": ["dist/editor.d.ts"],
+      "full": ["dist/full.d.ts"],
+      "full.css": ["dist/full.css.d.ts"],
+      "history": ["dist/history.d.ts"],
+      "dom": ["dist/dom.d.ts"],
+      "typewriter": ["dist/typewriter.d.ts"],
+      "apidoc": ["dist/apidoc.d.ts"],
+      "chart": ["dist/chart.d.ts"],
+      "frontmatter": ["dist/frontmatter.d.ts"],
+      "theme.css": ["dist/theme.css.d.ts"]
     }
   },
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+    },
+    "./full": {
+      "import": { "types": "./dist/full.d.ts", "default": "./dist/full.js" },
+      "require": { "types": "./dist/full.d.cts", "default": "./dist/full.cjs" }
+    },
+    "./full.css": {
+      "types": { "require": "./dist/full.css.d.cts", "default": "./dist/full.css.d.ts" },
+      "default": "./dist/full.css"
+    },
+    "./editor": {
+      "import": { "types": "./dist/editor.d.ts", "default": "./dist/editor.js" },
+      "require": { "types": "./dist/editor.d.cts", "default": "./dist/editor.cjs" }
+    },
+    "./history": {
+      "import": { "types": "./dist/history.d.ts", "default": "./dist/history.js" },
+      "require": { "types": "./dist/history.d.cts", "default": "./dist/history.cjs" }
+    },
+    "./dom": {
+      "import": { "types": "./dist/dom.d.ts", "default": "./dist/dom.js" },
+      "require": { "types": "./dist/dom.d.cts", "default": "./dist/dom.cjs" }
+    },
+    "./typewriter": {
+      "import": { "types": "./dist/typewriter.d.ts", "default": "./dist/typewriter.js" },
+      "require": { "types": "./dist/typewriter.d.cts", "default": "./dist/typewriter.cjs" }
+    },
+    "./apidoc": {
+      "import": { "types": "./dist/apidoc.d.ts", "default": "./dist/apidoc.js" },
+      "require": { "types": "./dist/apidoc.d.cts", "default": "./dist/apidoc.cjs" }
+    },
+    "./chart": {
+      "import": { "types": "./dist/chart.d.ts", "default": "./dist/chart.js" },
+      "require": { "types": "./dist/chart.d.cts", "default": "./dist/chart.cjs" }
+    },
+    "./frontmatter": {
+      "import": { "types": "./dist/frontmatter.d.ts", "default": "./dist/frontmatter.js" },
+      "require": { "types": "./dist/frontmatter.d.cts", "default": "./dist/frontmatter.cjs" }
+    },
+    "./theme.css": {
+      "types": { "require": "./dist/theme.css.d.cts", "default": "./dist/theme.css.d.ts" },
+      "default": "./dist/theme.css"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": ["**/*.css"],
+  "engines": { "node": ">=20.19.0" },
+  "publishConfig": { "registry": "https://registry.npmjs.org/" },
+  "files": ["dist", "CHANGELOG.md"],
   "scripts": {
-    "build": "rollup -c",
-    "prepublishOnly": "npm run build"
-  },
-  "private": false,
-  "publishConfig": {
-    "access": "public"
-  },
-  "files": [
-    "dist",
-    "src"
-  ],
-  "devDependencies": {
-    "@rollup/plugin-terser": "^0.4.4",
-    "@rollup/plugin-typescript": "^12.1.2",
-    "@types/echarts": "^5.0.0",
-    "@types/markdown-it": "^14.1.2",
-    "@types/markdown-it-attrs": "^4.1.3",
-    "@types/node": "^22.15.30",
-    "@types/nunjucks": "^3.2.6",
-    "rollup": "^4.42.0"
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/*.test.mjs && npm run typecheck",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.test.json --module node16 --moduleResolution node16",
+    "example": "npm run build && node scripts/example.mjs",
+    "bench": "npm run build && node scripts/bench.mjs",
+    "size": "npm run build && node scripts/size.mjs",
+    "prepack": "npm run build"
   },
   "dependencies": {
-    "@mdit/plugin-alert": "^0.21.0",
-    "@mdit/plugin-figure": "^0.21.0",
-    "@mdit/plugin-img-lazyload": "^0.21.0",
-    "@mdit/plugin-img-size": "^0.21.0",
-    "@mdit/plugin-katex": "^0.21.0",
-    "@mdit/plugin-plantuml": "^0.21.0",
-    "@mdit/plugin-ruby": "^0.21.0",
-    "@mdit/plugin-spoiler": "^0.21.0",
-    "@mdit/plugin-tasklist": "^0.21.0",
-    "@shikijs/transformers": "^3.5.0",
-    "echarts": "^5.6.0",
-    "gray-matter": "^4.0.3",
-    "highlight.js": "^11.11.1",
     "json5": "^2.2.3",
+    "markdown-it": "^15.2.1"
+  },
+  "optionalDependencies": {
+    "@mdit/plugin-alert": "^2.2.0",
+    "@mdit/plugin-figure": "^1.3.0",
+    "@mdit/plugin-img-lazyload": "^1.1.5",
+    "@mdit/plugin-img-size": "^1.3.0",
+    "@mdit/plugin-katex": "^1.2.1",
+    "@mdit/plugin-plantuml": "^2.1.0",
+    "@mdit/plugin-ruby": "^1.2.0",
+    "@mdit/plugin-spoiler": "^2.2.1",
+    "@mdit/plugin-tasklist": "^1.3.1",
+    "@shikijs/themes": "^4.8.2",
+    "@shikijs/transformers": "^4.8.2",
+    "echarts": "^6.1.0",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.1",
     "markdown-it-abbr": "^2.0.0",
-    "markdown-it-anchor": "^9.2.0",
-    "markdown-it-async": "^2.2.0",
-    "markdown-it-attrs": "^4.3.1",
-    "markdown-it-container": "^4.0.0",
-    "markdown-it-deflist": "^3.0.0",
-    "markdown-it-emoji": "^3.0.0",
-    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-anchor": "^10.1.0",
+    "markdown-it-attrs": "^5.0.1",
+    "markdown-it-deflist": "^4.0.0",
+    "markdown-it-emoji": "^3.1.0",
+    "markdown-it-footnote": "^4.1.0",
     "markdown-it-ins": "^4.0.0",
     "markdown-it-mark": "^4.0.0",
     "markdown-it-sub": "^2.0.0",
     "markdown-it-sup": "^2.0.0",
     "markdown-it-toc-done-right": "^4.2.0",
-    "nunjucks": "^3.2.4",
-    "shiki": "^3.5.0"
+    "shiki": "^4.8.2"
+  },
+  "peerDependencies": {
+    "yaml": "^2.9.1"
+  },
+  "peerDependenciesMeta": {
+    "yaml": { "optional": true }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "typescript": "~7.1.2",
+    "yaml": "^2.9.1"
   }
 }

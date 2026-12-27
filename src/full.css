@@ -1,0 +1,53 @@
+@import "./theme.css";
+@import "katex/dist/katex.min.css";
+
+/* Article styles shared by both the native preview and the complete pass. */
+.dp-markdown :where(.custom-container, .markdown-alert) {
+  margin: 1em 0;
+  border: 1px solid var(--dp-border);
+  border-inline-start: 0.25em solid var(--dp-marker, var(--dp-accent));
+  border-radius: var(--dp-radius);
+  padding: 1em 1.2em;
+}
+.dp-markdown :where(.custom-container-tip, .markdown-alert-tip) { --dp-marker: var(--dp-tip); }
+.dp-markdown :where(.custom-container-warning, .markdown-alert-warning) { --dp-marker: var(--dp-warning); }
+.dp-markdown :where(.custom-container-danger, .markdown-alert-caution) { --dp-marker: var(--dp-danger); }
+.dp-markdown :where(.custom-container-title, .markdown-alert-title) {
+  color: var(--dp-marker, var(--dp-accent));
+  font-weight: 600;
+}
+.dp-markdown :where(.custom-container, .markdown-alert) > :last-child { margin-block-end: 0; }
+.dp-markdown :where(.header-anchor) { color: inherit; text-decoration: none; }
+.dp-markdown :where(.header-anchor:hover) { color: var(--dp-accent); }
+.dp-markdown :where(figure) { margin: 1em 0; text-align: center; }
+.dp-markdown :where(figcaption, .footnotes) { color: var(--dp-muted); font-size: 0.9em; }
+.dp-markdown :where(.task-list-item) { list-style: none; }
+.dp-markdown :where(.katex-display) { overflow: auto hidden; padding-block: .25em; }
+.dp-markdown :where(.spoiler) { background: var(--dp-border); border-radius: .2em; }
+.dp-markdown :where(.spoiler:not(:hover):not(:focus-within):not(:active)) { color: transparent; }
+.dp-markdown :where(.chart-mobile) { display: none; }
+@media (max-width: 640px) {
+  .dp-markdown :where(.chart-pc) { display: none; }
+  .dp-markdown :where(.chart-mobile) { display: block; }
+}
+.dp-markdown .shiki, .dp-markdown .shiki span { color: var(--shiki-light, inherit); }
+.dp-markdown[data-theme="dark"] .shiki, .dp-markdown[data-theme="dark"] .shiki span {
+  color: var(--shiki-dark, inherit);
+}
+@media (prefers-color-scheme: dark) {
+  .dp-markdown:not([data-theme]) .shiki, .dp-markdown:not([data-theme]) .shiki span {
+    color: var(--shiki-dark, inherit);
+  }
+}
+.dp-markdown .shiki :where(.highlighted, .diff, .highlighted-word) {
+  --dp-line: var(--dp-accent);
+  background-color: color-mix(in srgb, var(--dp-line) 15%, transparent);
+}
+.dp-markdown .shiki :where(.line.highlighted, .line.diff) { display: inline-block; min-width: 100%; }
+.dp-markdown .shiki :where(.error, .remove) { --dp-line: var(--dp-danger); }
+.dp-markdown .shiki .warning { --dp-line: var(--dp-warning); }
+.dp-markdown .shiki .add { --dp-line: var(--dp-tip); }
+.dp-markdown .shiki.has-focused:not(:hover) .line:not(.focused) { opacity: .55; }
+.dp-markdown :where(.hljs-keyword, .hljs-attr, .hljs-number) { color: var(--dp-accent); }
+.dp-markdown :where(.hljs-string) { color: var(--dp-tip); }
+.dp-markdown :where(.hljs-comment) { color: var(--dp-muted); }

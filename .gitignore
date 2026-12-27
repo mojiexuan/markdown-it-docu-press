@@ -1,6 +1,5 @@
 dist/
-package-lock.json
-pnpm-lock.yaml
-
-# Node.js
 node_modules/
+examples/bundle.js
+examples/bundle.css
+*.tgz

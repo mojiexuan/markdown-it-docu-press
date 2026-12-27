@@ -1,20 +1,24 @@
 {
-    "compilerOptions": {
-        "target": "ESNext",
-        "module": "ESNext",
-        "moduleResolution": "Node",
-        "declaration": true, // 生成 .d.ts 类型声明
-        "outDir": "./dist/esm", // ESM 输出目录
-        "rootDir": "./src",
-        "strict": true,
-        "esModuleInterop": true,
-        "types": ["node"]
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "paths": {
+      "markdown-it-attrs": ["./src/markdown-it-attrs.d.ts"],
+      "echarts/index.js": ["./src/echarts-ssr.d.ts"]
     },
-    "include": [
-        "src/**/*"
-    ],
-    "exclude": [
-        "node_modules",
-        "test"
-    ]
+    "lib": ["ES2020", "ES2022.Intl", "ESNext.Disposable", "DOM"],
+    "types": [],
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src/**/*.ts"]
 }
