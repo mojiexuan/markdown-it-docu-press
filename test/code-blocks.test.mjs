@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
+import { build } from "esbuild";
 import { JSDOM } from "jsdom";
 import { createFullMarkdown } from "markdown-it-docu-press/full";
 import { mountCodeBlocks } from "markdown-it-docu-press/dom";
@@ -8,6 +9,26 @@ import { mountCodeBlocks } from "markdown-it-docu-press/dom";
 const first = '~~~ts [TypeScript] icon=ts file="src/my app.ts" {1} /answer/\nconst answer = 42;\nnext();\n~~~';
 const second = "~~~vue [Vue 3] icon=vue\n<template>Hello</template>\n~~~";
 const group = ["::: code-group Framework", first, second, ":::"].join("\n\n");
+
+test("the browser side-effect import survives bundling and runs after the article is parsed", async t => {
+  const { outputFiles, warnings } = await build({
+    stdin: { contents: 'import "markdown-it-docu-press/code-controls.js";', resolveDir: process.cwd() },
+    bundle: true, minify: true, write: false, platform: "browser",
+  });
+  assert.deepEqual(warnings, []);
+  const { window } = new JSDOM("", { runScripts: "outside-only" });
+  t.after(() => window.close());
+  const md = await createFullMarkdown({ shiki: false });
+  const html = await md.render(group);
+  // Simulate a classic script in <head> without defer.
+  const { document } = window;
+  Object.defineProperty(document, "readyState", { value: "loading", configurable: true });
+  window.eval(outputFiles[0].text);
+  document.body.innerHTML = html;
+  document.dispatchEvent(new window.Event("DOMContentLoaded"));
+  assert.equal(document.querySelectorAll('[role="tab"]').length, 2);
+  assert.equal(document.querySelectorAll(".dp-code-copy").length, 2);
+});
 
 test("full renderers localize built-in notices without changing user titles or adjacent documents", async () => {
   const en = await createFullMarkdown({ language: "en-US" });
@@ -37,6 +58,40 @@ test("code groups preserve Shiki annotations, filenames and readable panels befo
   assert.equal(panels[0].querySelector(".dp-code-lang").textContent, "ts");
   assert.equal(panels[0].querySelector("pre.shiki .highlighted .highlighted-word").textContent, "answer");
   assert.equal(panels[1].querySelector("code").textContent.trim(), "<template>Hello</template>");
+});
+
+test("compact fence metadata keeps the same language for custom renderers, native code and highlight callbacks", async () => {
+  const metadata = '{1} [Diagram] icon=ts file="example diagram.ts"';
+  const source = "~~~ts" + metadata + "\nx\n~~~";
+  const seen = [];
+  const custom = await createFullMarkdown({
+    fences: { ts: ({ language, meta }) => { seen.push([language, meta]); return "<pre>custom</pre>"; } },
+  });
+  assert.equal((await custom.render(source)).trim(), "<pre>custom</pre>");
+  await custom.render("~~~ts{2}\nx\n~~~");
+  await custom.render("~~~ts[Diagram]\nx\n~~~");
+  assert.deepEqual(seen, [["ts", metadata], ["ts", "{2}"], ["ts", "[Diagram]"]]);
+
+  const plain = await createFullMarkdown({ shiki: false });
+  const body = JSDOM.fragment(await plain.render(source));
+  assert.equal(body.querySelector("code").className, "language-ts");
+  assert.equal(body.querySelector(".dp-code-name").lastChild.textContent, "example diagram.ts");
+
+  const callback = await createFullMarkdown({
+    markdown: { highlight(_, lang, meta) { seen.push([lang, meta]); return "highlighted"; } },
+  });
+  let original;
+  const result = await callback.renderPage(source, { transformTokens(tokens) { original = tokens[0]; } });
+  assert.match(result.content, /<code class="language-ts">highlighted<\/code>/);
+  assert.deepEqual(seen.at(-1), ["ts", metadata]);
+  assert.equal(original.info, "ts" + metadata);
+});
+
+test("file captions support dynamic route segments alongside Shiki line ranges", async () => {
+  const md = await createFullMarkdown();
+  const body = JSDOM.fragment(await md.render("~~~ts{1} [pages/[id]/[name].ts] icon=ts\nconst id = 1;\n~~~"));
+  assert.equal(body.querySelector(".dp-code-name").lastChild.textContent, "pages/[id]/[name].ts");
+  assert.ok(body.querySelector("pre.shiki .line.highlighted"));
 });
 
 test("group titles, tab labels, icons and filenames remain plain text after mounting", async () => {

@@ -5,8 +5,9 @@ export function codeInfo(token: Token) {
   const info = (typeof token.meta?.fenceInfo === "string" ? token.meta.fenceInfo : token.info).trim();
   const language = info.split(/[\s{\[]/, 1)[0]!;
   let title = "", file = "", icon = "";
-  const meta = info.slice(language.length)
-    .replace(/(?:^|\s)(?:\[([^\]\r\n]+)\]|(icon|file|title)=(?:"([^"]*)"|'([^']*)'|([^\s]+)))(?=\s|$)/g,
+  const rawMeta = info.slice(language.length).trimStart();
+  const meta = rawMeta
+    .replace(/(?:^|\s)(?:\[((?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])+)\]|(icon|file|title)=(?:"([^"]*)"|'([^']*)'|([^\s]+)))(?=\s|$)/g,
       (original, caption, key, quoted, single, value) => {
         const text = (caption ?? quoted ?? single ?? value).trim();
         if (key === "file") file = text;
@@ -15,7 +16,7 @@ export function codeInfo(token: Token) {
         else return original;
         return " ";
       }).trim();
-  return { language, title, icon, file, meta };
+  return { language, title, icon, file, meta, rawMeta };
 }
 
 const icons = new Map(Object.entries({
@@ -54,10 +55,23 @@ export function installCodeBlocks(md: MarkdownIt, decorate: boolean, custom?: Re
   const render = md.renderer.rules.fence!;
   md.renderer.rules.fence = (tokens, index, options, env, renderer) => {
     const token = tokens[index]!;
+    const { language, title, icon, file, rawMeta } = codeInfo(token);
     const highlighted = token.meta?.dpHighlighted;
-    const output = typeof highlighted === "string" ? highlighted : render(tokens, index, options, env, renderer);
+    let output: string;
+    if (typeof highlighted === "string") {
+      output = highlighted;
+    } else {
+      // Native and user fences split on whitespace. Keep all source metadata,
+      // including ranges removed by the attributes plugin, for these callbacks.
+      const original = token.info;
+      if (rawMeta) token.info = language ? language + " " + rawMeta : "";
+      try {
+        output = render(tokens, index, options, env, renderer);
+      } finally {
+        token.info = original;
+      }
+    }
     if (!decorate || !output.startsWith("<pre")) return output;
-    const { language, title, icon, file } = codeInfo(token);
     if (custom && Object.prototype.hasOwnProperty.call(custom, language)) return output;
     const escape = md.utils.escapeHtml;
     const name = file || title;

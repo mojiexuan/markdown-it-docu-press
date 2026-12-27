@@ -5,12 +5,15 @@ import charts = require("markdown-it-docu-press/chart");
 import editor = require("markdown-it-docu-press/editor");
 import api = require("markdown-it-docu-press/apidoc");
 import dom = require("markdown-it-docu-press/dom");
+import "markdown-it-docu-press/code-controls.js";
 import typewriter = require("markdown-it-docu-press/typewriter");
 import yaml = require("markdown-it-docu-press/frontmatter");
 import "markdown-it-docu-press/theme.css";
 const engine: dp.MarkdownEngine = dp.createMarkdown({
   setup: md => md.use(charts.chartPlugin, { render: (_, { source, escapeHtml }) => escapeHtml(source) }),
 });
+const unmount: () => void = dom.mountCodeBlocks(document.body, { copy: "Copy" });
+unmount();
 engine.createStream({ onUpdate: event => event.patch.start }).push("test");
 full.createFullMarkdown().then(async renderer => {
   const { content, outline } = await renderer.renderPage("## Hello", {

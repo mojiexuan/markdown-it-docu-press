@@ -21,6 +21,7 @@
       "full.css": ["dist/full.css.d.ts"],
       "history": ["dist/history.d.ts"],
       "dom": ["dist/dom.d.ts"],
+      "code-controls.js": ["dist/code-controls.global.d.ts"],
       "typewriter": ["dist/typewriter.d.ts"],
       "apidoc": ["dist/apidoc.d.ts"],
       "chart": ["dist/chart.d.ts"],
@@ -73,10 +74,13 @@
       "types": { "require": "./dist/theme.css.d.cts", "default": "./dist/theme.css.d.ts" },
       "default": "./dist/theme.css"
     },
-    "./code-controls.js": "./dist/code-controls.global.js",
+    "./code-controls.js": {
+      "types": { "require": "./dist/code-controls.global.d.cts", "default": "./dist/code-controls.global.d.ts" },
+      "default": "./dist/code-controls.global.js"
+    },
     "./package.json": "./package.json"
   },
-  "sideEffects": ["**/*.css"],
+  "sideEffects": ["**/*.css", "./dist/code-controls.global.js"],
   "engines": { "node": ">=20.19.0" },
   "publishConfig": { "registry": "https://registry.npmjs.org/" },
   "files": ["dist", "CHANGELOG.md"],

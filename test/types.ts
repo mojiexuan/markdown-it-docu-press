@@ -1,6 +1,7 @@
 import { createMarkdown, type Component, type StreamUpdate, type Token } from "markdown-it-docu-press";
 import { createFullMarkdown } from "markdown-it-docu-press/full";
-import { createDomSink } from "markdown-it-docu-press/dom";
+import { createDomSink, mountCodeBlocks, type CodeControlOptions } from "markdown-it-docu-press/dom";
+import "markdown-it-docu-press/code-controls.js";
 import { createTypewriter, type Typewriter, type TypewriterOptions } from "markdown-it-docu-press/typewriter";
 import "markdown-it-docu-press/theme.css";
 import { createHistoryRenderer, type RenderedMessage } from "markdown-it-docu-press/history";
@@ -23,7 +24,10 @@ const md = createMarkdown({
 });
 const tokens: Token[] = md.parse("text");
 
-const full = await createFullMarkdown({ markdown: { html: true } });
+const labels: CodeControlOptions = { copy: "Copy", copied: "Copied", failed: "Retry", group: "Examples" };
+const unmount: () => void = mountCodeBlocks(document, labels);
+unmount();
+const full = await createFullMarkdown({ markdown: { html: true }, codeBlocks: true, language: "en" });
 const page: Promise<{ content: string; outline: string }> = full.renderPage("## Intro", {
   transformTokens(tokens) {
     const heading: Token | undefined = tokens.find(token => token.type === "heading_open");

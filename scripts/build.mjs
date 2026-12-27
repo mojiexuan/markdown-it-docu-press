@@ -10,7 +10,7 @@ for (const name of ["theme", "full"]) {
 }
 // Optional classic script for static sites, including file:// pages.
 await build({
-  stdin: { contents: 'import { mountCodeBlocks } from "./src/code-controls.ts"; mountCodeBlocks(document);', resolveDir: process.cwd() },
+  entryPoints: ["src/code-controls.global.ts"],
   bundle: true, format: "iife", target: "es2020", minify: true, outfile: "dist/code-controls.global.js",
 });
 // The async factory lets CommonJS share the same ESM-only plugins and caches.
