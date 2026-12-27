@@ -1,3 +1,4 @@
+import { createExporter, type ExportDocument } from "markdown-it-docu-press/export";
 import { createMarkdown, type Component, type StreamUpdate, type Token } from "markdown-it-docu-press";
 import { createFullMarkdown } from "markdown-it-docu-press/full";
 import { createDomSink, mountCodeBlocks, type CodeControlOptions } from "markdown-it-docu-press/dom";
@@ -93,3 +94,11 @@ createMarkdown({ setup: parser => parser.use(chartPlugin) });
 parseYaml("text").data.title.toUpperCase();
 // @ts-expect-error input deltas are decoded strings
 md.createStream().push(1);
+
+const noteExport: ExportDocument = createExporter({
+  engine: full, page: { margin: 16 }, adapter: { renderPDF: async (markup, options) =>
+    new TextEncoder().encode(markup + options.page.height) },
+}).parse("Hello");
+const output: Promise<Uint8Array> = noteExport.toDOCX();
+createExporter({ engine: md }).parse("Hello").toHTML().then(markup => markup.toUpperCase());
+void output;

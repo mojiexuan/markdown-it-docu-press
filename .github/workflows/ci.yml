@@ -15,6 +15,13 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - name: Install PDF and PNG test tools
+        if: matrix.node == 24
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          npx playwright-core install --with-deps chromium --only-shell
+          echo "DOCUPRESS_REQUIRE_CHROMIUM=1" >> "$GITHUB_ENV"
       - run: npm test
       - run: node scripts/size.mjs
       - run: node scripts/example.mjs

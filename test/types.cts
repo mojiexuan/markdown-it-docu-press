@@ -1,3 +1,4 @@
+import exporting = require("markdown-it-docu-press/export");
 import dp = require("markdown-it-docu-press");
 import full = require("markdown-it-docu-press/full");
 import history = require("markdown-it-docu-press/history");
@@ -38,3 +39,7 @@ writer.end().then(html => html.toUpperCase());
 writer.dispose();
 // @ts-expect-error an optional final delta must be text
 writer.end(42);
+
+const exportsApi: exporting.Exporter = exporting.createExporter({ engine });
+const previewFile: Promise<Uint8Array> = exportsApi.parse("hello").toPNG();
+void previewFile;
