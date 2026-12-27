@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFile, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
+import { buildExport } from "./build-export.mjs";
 
 await rm("dist", { recursive: true, force: true });
 execFileSync(process.execPath, ["node_modules/typescript/bin/tsc"], { stdio: "inherit" });
@@ -8,6 +9,7 @@ for (const name of ["theme", "full"]) {
   await copyFile("src/" + name + ".css", "dist/" + name + ".css");
   await writeFile("dist/" + name + ".css.d.ts", "export {};\n");
 }
+await buildExport();
 // Optional classic script for static sites, including file:// pages.
 await build({
   entryPoints: ["src/code-controls.global.ts"],

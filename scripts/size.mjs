@@ -21,8 +21,8 @@ for (const [label, id] of Object.entries({
   const bytes = result.outputFiles[0].contents;
   if (id === "markdown-it-docu-press") {
     const unexpected = Object.keys(result.metafile.inputs).filter(file =>
-      /node_modules\/(json5|yaml|echarts|shiki|@shikijs|@mdit|katex|highlight\.js|nunjucks|jsdom|react|vue)\//.test(file)
-      || /dist\/(full[^/]*|editor[^/]*|typewriter[^/]*|excerpt|inline-ranges|history|dom|frontmatter|chart|apidoc)\.js$/.test(file));
+      /node_modules\/(docx|playwright-core|image-size|parse5|sharp|pngjs|json5|yaml|echarts|shiki|@shikijs|@mdit|katex|highlight\.js|nunjucks|jsdom|react|vue)\//.test(file)
+      || /dist\/(export[^/]*|full[^/]*|editor[^/]*|typewriter[^/]*|excerpt|inline-ranges|history|dom|frontmatter|chart|apidoc)\.js$/.test(file));
     if (unexpected.length) throw new Error("Unexpected core dependencies: " + unexpected.join(", "));
   }
   if (id === "markdown-it-docu-press/typewriter") {
@@ -63,4 +63,32 @@ for (const file of full.outputFiles) {
 }
 if (!summary.minified) throw new Error("No initial JS chunks measured");
 results.push(summary);
+// Exercise the consumer's browser bundle, including conditional package imports.
+// A bundler may put small module helpers in an additional shared chunk.
+const browser = await build({
+  entryPoints: ["markdown-it-docu-press/export"], bundle: true, splitting: true,
+  platform: "browser", format: "esm", target: "es2020", minify: true, write: false,
+  metafile: true, outdir: "out",
+});
+if (Object.keys(browser.metafile.inputs).some(file => /playwright-core|pngjs|export-chromium|export-print-png/.test(file))) {
+  throw new Error("The browser entry pulled in the Node export backend");
+}
+const entry = Object.keys(browser.metafile.outputs).find(path =>
+  browser.metafile.outputs[path].entryPoint === "dist/export.js");
+if (!entry) throw new Error("Missing export entry");
+const eager = new Set([entry]);
+for (const path of eager) {
+  const chunk = browser.metafile.outputs[path];
+  if (Object.keys(chunk.inputs).some(id => id !== "dist/export.js")) {
+    throw new Error("Unexpected eager export dependency in " + path);
+  }
+  for (const dep of chunk.imports) if (dep.kind !== "dynamic-import") eager.add(dep.path);
+}
+const exporter = { entry: "Export at creation (JS, split)", minified: 0, gzip: 0 };
+for (const file of browser.outputFiles) {
+  if (![...eager].some(key => file.path.replaceAll("\\", "/").endsWith("/" + key))) continue;
+  exporter.minified += file.contents.length;
+  exporter.gzip += gzipSync(file.contents, { level: 9 }).length;
+}
+results.push(exporter);
 console.table(results);
